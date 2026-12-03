@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Budget">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Budget</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--field:#f2f2f7;--text:#111;--muted:#62626a;--line:#d9d9de;
+  --green:#1f7a34;--red:#c4261d;--blue:#0a66c2;--accent:var(--blue);color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--field:#2c2c2e;--text:#f5f5f7;--muted:#a1a1a8;--line:#38383a;--green:#4cd964;--red:#ff6b61;--blue:#4aa3ff}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:17px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+main,header{max-width:620px;margin:0 auto;padding:0 12px}
+header{padding-top:12px}
+input,button{font:inherit;color:inherit}
+input{width:100%;min-width:0;min-height:50px;background:var(--field);border:2px solid transparent;border-radius:12px;padding:8px 12px;font-size:17px}
+input:focus{outline:none;border-color:var(--accent)}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:left}
+input.money{text-align:right;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+input.bad{border-color:var(--red)}
+button{min-height:50px;border:0;border-radius:12px;background:var(--field);padding:8px 14px;font-weight:600;cursor:pointer;touch-action:manipulation}
+button.primary{background:var(--accent);color:#fff;width:100%;font-size:19px;min-height:56px}
+@media (prefers-color-scheme:dark){button.primary{color:#000}}
+button.del{color:var(--red);min-width:50px;background:transparent;font-size:20px}
+#title{background:transparent;font-size:28px;font-weight:700;padding:4px}
+.card{background:var(--card);border-radius:16px;padding:12px;margin-top:14px}
+h2{font-size:20px;margin:0 0 8px}
+h2.green{color:var(--green)} h2.red{color:var(--red)} h2.blue{color:var(--blue)}
+.item{border-top:1px solid var(--line);padding:10px 0}
+.row{display:flex;gap:8px;align-items:center}
+.row+.row{margin-top:8px}
+.grow{flex:1;min-width:0}
+.amt{width:46%;flex:none}
+.name{font-weight:600;background:transparent;padding-left:4px}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 3px 2px}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--line);padding-top:12px;margin-top:4px;font-weight:700}
+.total output{font-size:24px;font-variant-numeric:tabular-nums}
+.hero{text-align:center}
+.hero output{display:block;font-size:42px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--green)}
+.hero span{color:var(--muted);font-size:14px}
+output.neg,.neg{color:var(--red)!important}
+.add{width:100%;margin-top:6px}
+.hint{font-size:14px;color:var(--muted);margin-top:6px}
+.stats{display:flex;justify-content:space-between;gap:8px;margin-top:8px;color:var(--muted);font-size:15px}
+form>*+*{margin-top:8px}
+.rest{text-align:right;font-size:15px;color:var(--muted);margin-top:6px}
+.bar{margin-top:8px;font-size:14px}
+.bar div{display:flex;justify-content:space-between;gap:8px}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--red);margin-top:2px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;background:transparent;color:var(--muted);font-size:15px;padding:6px 2px}
+nav button[aria-selected=true]{color:var(--accent);background:var(--field)}
+#warn{background:var(--red);color:#fff;border-radius:12px;padding:10px;margin-top:10px}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--red);color:#fff;border-radius:12px;padding:12px;text-align:center;z-index:6}
+.toprest{border-top:0;padding:12px;margin-top:8px}
+.name{font-size:16px}
+.item input.money{font-size:20px;padding:8px}
+@media (max-width:360px){.item input.money{font-size:17px}}
+h3{font-size:14px;color:var(--muted);margin:16px 0 0}
+.val{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar i.ok{background:var(--green)}
+.switch{display:flex;gap:4px;background:var(--card);border-radius:14px;padding:4px;margin-top:8px}
+.switch button{flex:1;min-height:44px;background:transparent}
+.switch button[aria-pressed=true]{background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.switch button[aria-pressed=true]{color:#000}}
+.sheet{background:var(--card);border:1px solid var(--line);margin-top:14px}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) 112px;border-top:1px solid var(--line);align-items:stretch}
+.when .tr{grid-template-columns:minmax(0,1fr) 104px 68px}
+.tr>*+*{border-left:1px solid var(--line)!important}
+.when .tr.head h2{grid-column:span 2}
+.tr.head{border-top:0;color:#fff;font-weight:700;align-items:center}
+.tr.head>*{padding:8px;border-color:rgba(255,255,255,.4)!important}
+.sheet h2{font-size:16px;margin:0;color:#fff}
+.sheet.green .head{background:#23823a}.sheet.red .head{background:#d12a20}.sheet.blue .head{background:#0a66c2}.sheet.purple .head{background:#6b4fa8}
+.sheet input,.sheet textarea{width:100%;min-height:46px;border:2px solid transparent;border-radius:0;background:transparent;color:var(--text);font:inherit;font-size:16px;padding:8px 6px}
+.sheet input.money{font-size:17px}
+.sheet textarea{height:46px;resize:none;overflow:hidden;line-height:1.3;padding-top:10px;align-self:center}
+.sheet input.money,.sheet input.cellwhen{padding-top:6px;padding-bottom:6px}
+.sheet input:focus,.sheet textarea:focus{outline:none;border-color:var(--accent);background:var(--field)}
+.sheet input.bad{border-color:var(--red)}
+.tr.foot{background:var(--field);font-weight:700;align-items:center}
+.tr.foot>*{padding:10px 8px;min-width:0}
+.tr.foot output{text-align:right;font-variant-numeric:tabular-nums;font-size:16px}
+.sheet textarea{margin:0}
+.tr{grid-template-columns:minmax(0,1fr) 128px}
+.when .tr{grid-template-columns:minmax(0,1fr) 100px 80px}
+.when .tr.foot output{grid-column:span 2}
+.sheet input.cellwhen{font-size:16px;padding-left:4px;padding-right:2px}
+.tr.foot output{white-space:nowrap}
+.bar span:first-child{min-width:0;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+dialog{border:0;border-radius:16px;padding:16px;width:min(92vw,420px);background:var(--card);color:var(--text);margin:auto}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog .row{margin-top:14px}
+dialog button{flex:1}
+textarea{width:100%;height:120px;margin-top:10px;background:var(--field);color:var(--text);border:0;border-radius:12px;padding:10px;font-size:16px}
+</style>
+</head>
+<body>
+<header>
+  <input id="title" aria-label="Titel">
+  <div id="warn" role="alert" hidden></div>
+</header>
+<main id="app"></main>
+<div id="toast" role="status" hidden></div>
+<nav id="tabs" role="tablist"></nav>
+<dialog id="dlg"></dialog>
+
+<script>
+"use strict";
+var KEY = "budget-app-v1";
+var BOOKS = {
+  frei:  {title: "Freie Kosten", tab: "Frei",   desc: true,  source: "Restgehalt"},
+  essen: {title: "Essen",        tab: "Essen",  desc: false, source: "Einkaufen", link: "einkaufen"},
+  tank:  {title: "Tanken",       tab: "Tanken", desc: false, source: "Tanken",    link: "tanken"}
+};
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function item(name, amount, extra) {
+  return Object.assign({id: uid(), name: name, amount: amount == null ? null : amount, when: "", note: ""}, extra || {});
+}
+function defaults() {
+  return {
+    v: 1,
+    title: "Budget Dez 2026",
+    income: [item("Monatliches Netto-Gehalt"), item("Weitere Quellen", 0)],
+    expenses: [
+      item("Miete/Strom"), item("Internet"), item("Streaming"), item("Handy Tarif"),
+      item("Einkaufen", null, {id: "einkaufen"}), item("Rundfunkbeitrag"), item("Tanken", null, {id: "tanken"}),
+      item("Persönliches"), item("Website"), item("Versicherung"),
+      item("Depot"), item("Kreditkarte"), item("Cloud-Speicher")
+    ],
+    savings: [
+      item("Tagesgeld", null, {}), item("Investment", 0), item("Sparplan"),
+      item("Konsumausgaben"), item("Konsumausgaben"), item("Konsumausgaben"), item("Konsumausgaben")
+    ],
+    books: {frei: {budget: null, entries: []}, essen: {budget: null, entries: []}, tank: {budget: null, entries: []}}
+  };
+}
+
+/* ---------- Geld: intern immer in Cent ---------- */
+function parseMoney(text) {
+  var s = String(text).replace(/[\s€]/g, "").replace("−", "-");
+  if (s === "") return null;
+  if (s.indexOf(",") >= 0) {
+    if (!/^-?(\d+|\d{1,3}(\.\d{3})+)?,\d{0,2}$/.test(s) || !/\d/.test(s)) return NaN;
+    s = s.replace(/\./g, "").replace(",", ".");
+  }
+  else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  if (!/^-?(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(s)) return NaN;
+  return Math.round(parseFloat(s) * 100);
+}
+var nf = new Intl.NumberFormat("de-DE", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+function euro(c) { return nf.format(c / 100) + " €"; }
+function plain(c) { return c == null ? "" : nf.format(c / 100); }
+function sum(list) { return list.reduce(function (a, x) { return a + (x.amount || 0); }, 0); }
+
+function rest() { return sum(state.income) - sum(state.expenses) - sum(state.savings); }
+function autoBudget(k) {
+  if (k === "frei") return rest();
+  var row = state.expenses.find(function (x) { return x.id === BOOKS[k].link; });
+  return row ? row.amount || 0 : 0;
+}
+function budgetOf(k) { var b = state.books[k].budget; return b == null ? autoBudget(k) : b; }
+
+/* ---------- Speichern ---------- */
+function validState(s) {
+  function money(v) { return v === null || Number.isFinite(v); }
+  function rows(a) {
+    return Array.isArray(a) && a.every(function (x) {
+      return x && typeof x.id === "string" && typeof x.name === "string" && money(x.amount);
+    });
+  }
+  return !!s && s.v === 1 && typeof s.title === "string" && rows(s.income) && rows(s.expenses) && rows(s.savings) &&
+    !!s.books && Object.keys(BOOKS).every(function (k) {
+      var b = s.books[k];
+      return b && money(b.budget) && Array.isArray(b.entries) && b.entries.every(function (e) {
+        return e && typeof e.id === "string" && money(e.amount);
+      });
+    });
+}
+function warn(msg) { var w = document.getElementById("warn"); w.textContent = msg; w.hidden = false; }
+var locked = false;
+function load() {
+  var raw = null;
+  try { raw = localStorage.getItem(KEY); }
+  catch (e) { warn("Speichern ist in diesem Browser blockiert. Eingaben gehen beim Schließen verloren."); return defaults(); }
+  if (raw === null) return defaults();
+  try { var s = JSON.parse(raw); if (validState(s)) return s; } catch (e) {}
+  locked = true;
+  warn("Gespeicherte Daten sind nicht lesbar und werden nicht überschrieben. Stelle unten im Reiter Budget eine Sicherung wieder her.");
+  return defaults();
+}
+function save() {
+  if (locked) return;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch (e) { warn("Speichern fehlgeschlagen. Bitte sichere deine Daten."); }
+}
+
+var state = load();
+var tab = "budget";
+var view = "detail";
+try { if (localStorage.getItem(KEY + "-view") === "minimal") view = "minimal"; } catch (e) {}
+var draft = {frei: {}, essen: {}, tank: {}};
+var updaters = [];
+
+/* ---------- DOM-Helfer ---------- */
+function el(tag, attrs) {
+  var n = document.createElement(tag);
+  Object.keys(attrs || {}).forEach(function (k) {
+    if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), attrs[k]);
+    else if (k === "text") n.textContent = attrs[k];
+    else n.setAttribute(k, attrs[k]);
+  });
+  for (var i = 2; i < arguments.length; i++) if (arguments[i]) n.append(arguments[i]);
+  return n;
+}
+function refresh() { updaters.forEach(function (f) { f(); }); }
+function changed() { save(); refresh(); }
+function field(label, input, cls) { return el("div", {class: cls || "grow"}, el("label", {text: label}), input); }
+function textInput(obj, key, label, extra) {
+  var i = el("input", Object.assign({type: "text", "aria-label": label, enterkeyhint: "done"}, extra || {}));
+  i.value = obj[key] || "";
+  i.addEventListener("input", function () { obj[key] = i.value; changed(); });
+  return i;
+}
+/* Betragsfeld: speichert beim Tippen, formatiert beim Verlassen.
+   Ungültige Eingaben werden nie als Teilbetrag übernommen. */
+function moneyInput(get, set, label, raw) {
+  raw = raw || get; /* gespeicherter Wert; get liefert den angezeigten */
+  var i = el("input", {type: "text", inputmode: "decimal", class: "money", "aria-label": label, placeholder: "0,00", enterkeyhint: "done"});
+  var before = null;
+  i.value = plain(get());
+  i.addEventListener("focus", function () {
+    before = raw();
+    if (!i.classList.contains("bad")) setTimeout(function () { i.select(); }, 0);
+  });
+  i.addEventListener("input", function () {
+    var v = parseMoney(i.value);
+    i.classList.toggle("bad", Number.isNaN(v));
+    set(Number.isNaN(v) ? before : v); changed(); /* nie einen Teilbetrag gespeichert lassen */
+  });
+  i.addEventListener("blur", function () {
+    if (Number.isNaN(parseMoney(i.value))) {
+      toast("„" + i.value + "“ ist kein gültiger Betrag. Der alte Wert bleibt.");
+      set(before); changed();
+    }
+    i.classList.remove("bad"); i.value = plain(get());
+  });
+  i.sync = function () { if (document.activeElement !== i) i.value = plain(get()); };
+  return i;
+}
+var toastTimer;
+function toast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.hidden = true; }, 4000);
+}
+function bindOutput(node, calc) {
+  updaters.push(function () { var v = calc(); node.textContent = euro(v); node.classList.toggle("neg", v < 0); });
+  return node;
+}
+
+/* ---------- Dialog ---------- */
+function ask(message, okText, onOk) {
+  var d = document.getElementById("dlg");
+  d.replaceChildren(
+    el("p", {text: message}),
+    el("div", {class: "row"},
+      el("button", {type: "button", text: "Abbrechen", onclick: function () { d.close(); }}),
+      el("button", {type: "button", class: "primary", text: okText, onclick: function () { d.close(); onOk(); }})));
+  d.showModal();
+}
+
+/* ---------- Reiter Budget ---------- */
+function budgetSection(title, color, list, sumLabel, opts) {
+  var card = el("section", {class: "card"}, el("h2", {class: color, text: title}));
+  list.forEach(function (x) {
+    var linked = x.id === "einkaufen" || x.id === "tanken";
+    var top = el("div", {class: "row"},
+      el("div", {class: "grow"}, textInput(x, "name", "Bezeichnung", {class: "name", placeholder: "Bezeichnung"})),
+      linked ? null : el("button", {type: "button", class: "del", text: "✕", "aria-label": "Zeile löschen: " + x.name, onclick: function () {
+        ask("Zeile „" + (x.name || "ohne Namen") + "“ löschen?", "Löschen", function () {
+          list.splice(list.indexOf(x), 1); save(); render();
+        });
+      }}));
+    var amount = field("Betrag €", moneyInput(function () { return x.amount; }, function (v) { x.amount = v; }, "Betrag " + x.name), "amt");
+    var line = el("div", {class: "row"}, amount);
+    var note = field("Notiz", textInput(x, "note", "Notiz"));
+    line.append(opts.when ? field("Wann?", textInput(x, "when", "Wann")) : note);
+    var box = el("div", {class: "item"}, top, line, opts.when ? el("div", {class: "row"}, note) : null);
+    if (linked) box.append(el("p", {class: "hint", text: "→ wird als Freibetrag in „" + (x.id === "einkaufen" ? "Essen" : "Tanken") + "“ übernommen"}));
+    card.append(box);
+  });
+  card.append(el("button", {type: "button", class: "add", text: "+ Zeile", onclick: function () {
+    list.push(item("", null)); save(); render();
+  }}));
+  var out = bindOutput(el("output"), function () { return sum(list); });
+  card.append(el("div", {class: "total"}, el("span", {text: sumLabel}), out));
+  return card;
+}
+
+function barRow(name, value, total, max) {
+  var bar = el("i"); bar.style.width = Math.max(2, Math.min(100, value / max * 100)) + "%";
+  var share = total ? " · " + Math.round(value / total * 100) + " %" : "";
+  return el("div", {class: "bar"}, el("div", {}, el("span", {text: name}), el("span", {class: "val", text: euro(value) + share})), bar);
+}
+function ranked(list) {
+  var rows = list.filter(function (x) { return x.amount > 0; }).sort(function (a, b) { return b.amount - a.amount; });
+  var total = sum(rows);
+  return rows.map(function (x) { return barRow(x.name || "ohne Namen", x.amount, total, rows[0].amount); });
+}
+/* Freie Buchungen mit gleicher Beschreibung zusammenfassen */
+function byDescription(entries) {
+  var groups = new Map();
+  entries.forEach(function (e) {
+    var name = (e.desc || "").trim() || "ohne Beschreibung", key = name.toLowerCase();
+    var g = groups.get(key) || {name: name, amount: 0};
+    g.amount += e.amount || 0; groups.set(key, g);
+  });
+  return Array.from(groups.values());
+}
+function statsCard() {
+  var card = el("section", {class: "card"}, el("h2", {text: "Wo geht das meiste hin?"}));
+  var box = el("div");
+  card.append(box);
+  updaters.push(function () {
+    var out = [];
+    var planned = ranked(state.expenses);
+    out.push(el("h3", {text: "Geplante Ausgaben (Anteil je Posten)"}));
+    if (planned.length) out = out.concat(planned);
+    else out.push(el("p", {class: "hint", text: "Noch keine Beträge eingetragen."}));
+    out.push(el("h3", {text: "Schon verbraucht (vom Freibetrag)"}));
+    Object.keys(BOOKS).forEach(function (k) {
+      var used = sum(state.books[k].entries), budget = budgetOf(k);
+      var bar = el("i");
+      bar.style.width = (used <= 0 ? 0 : budget > 0 ? Math.min(100, used / budget * 100) : 100) + "%";
+      if (used <= budget) bar.className = "ok";
+      out.push(el("div", {class: "bar"},
+        el("div", {}, el("span", {text: BOOKS[k].title}), el("span", {class: "val", text: euro(used) + " von " + euro(budget)})), bar));
+    });
+    var free = ranked(byDescription(state.books.frei.entries));
+    if (free.length) out = out.concat(el("h3", {text: "Freie Kosten nach Beschreibung"}), free);
+    box.replaceChildren.apply(box, out);
+  });
+  return card;
+}
+
+/* ---------- Minimalansicht: Tabellen wie in Numbers ---------- */
+function nameCell(x) {
+  var t = el("textarea", {rows: "1", class: "cellname", "aria-label": "Bezeichnung", enterkeyhint: "done"});
+  t.value = x.name;
+  function fit() { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
+  t.addEventListener("input", function () { x.name = t.value.replace(/\n/g, " "); fit(); changed(); });
+  t.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); t.blur(); } });
+  requestAnimationFrame(fit);
+  return t;
+}
+function sheet(color, title, list, sumLabel, withWhen) {
+  var t = el("section", {class: "sheet " + color + (withWhen ? " when" : "")},
+    el("div", {class: "tr head"}, el("h2", {text: title}), withWhen ? el("span", {text: "Wann?"}) : null));
+  list.forEach(function (x) {
+    t.append(el("div", {class: "tr"}, nameCell(x),
+      moneyInput(function () { return x.amount; }, function (v) { x.amount = v; }, "Betrag " + x.name),
+      withWhen ? textInput(x, "when", "Wann", {class: "cellwhen"}) : null));
+  });
+  var out = bindOutput(el("output"), function () { return sum(list); });
+  t.append(el("div", {class: "tr foot"}, el("span", {text: sumLabel}), out));
+  return t;
+}
+function renderMinimal(app) {
+  app.append(sheet("green", "Einkünfte", state.income, "Summe der Einkünfte", false));
+  app.append(sheet("red", "Ausgaben", state.expenses, "Summe der Ausgaben", true));
+  app.append(sheet("purple", "Sparen & Konsum", state.savings, "Summe", false));
+  var out = bindOutput(el("output"), rest);
+  app.append(el("section", {class: "sheet blue"},
+    el("div", {class: "tr head"}, el("h2", {text: "Verbleibender Betrag"})),
+    el("div", {class: "tr foot"}, el("span", {text: "Restgehalt"}), out)));
+}
+
+function viewSwitch() {
+  var box = el("div", {class: "switch", role: "group", "aria-label": "Ansicht"});
+  [["detail", "Detailliert"], ["minimal", "Minimal"]].forEach(function (v) {
+    box.append(el("button", {type: "button", text: v[1], "aria-pressed": String(view === v[0]), onclick: function () {
+      view = v[0];
+      try { localStorage.setItem(KEY + "-view", view); } catch (e) {}
+      render(); scrollTo(0, 0);
+    }}));
+  });
+  return box;
+}
+function adminCard() {
+  return el("section", {class: "card"},
+    el("h2", {text: "Verwaltung"}),
+    el("button", {type: "button", class: "primary", text: "Neuer Monat", onclick: newMonth}),
+    el("p", {class: "hint", text: "Posten und Beträge bleiben. Die Buchungen in Frei, Essen und Tanken werden gelöscht."}),
+    el("p", {class: "hint", text: "Deine Daten liegen nur auf diesem Gerät. Sichere sie ab und zu, vor allem bevor du das Icon löschst."}),
+    el("div", {class: "row"},
+      el("button", {type: "button", class: "grow", text: "Sichern", onclick: backup}),
+      el("button", {type: "button", class: "grow", text: "Wiederherstellen", onclick: restore})));
+}
+function renderDetail(app) {
+  var topOut = bindOutput(el("output"), rest);
+  app.append(el("div", {class: "card total toprest"}, el("span", {text: "Verbleibend"}), topOut));
+  app.append(budgetSection("Einkünfte", "green", state.income, "Summe der Einkünfte", {}));
+  app.append(budgetSection("Ausgaben", "red", state.expenses, "Summe der Ausgaben", {when: true}));
+  app.append(budgetSection("Sparen & geplanter Konsum", "blue", state.savings, "Summe", {}));
+  var out = bindOutput(el("output"), rest);
+  app.append(el("section", {class: "card hero"},
+    el("h2", {class: "blue", text: "Verbleibender Betrag"}), out,
+    el("span", {text: "Einkünfte − Ausgaben − Sparen → Freibetrag in „Freie Kosten“"})));
+}
+function renderBudget(app) {
+  app.append(viewSwitch());
+  if (view === "minimal") renderMinimal(app); else renderDetail(app);
+  app.append(statsCard(), adminCard());
+}
+
+/* ---------- Reiter Freie Kosten / Essen / Tanken ---------- */
+function today() {
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function renderBook(app, k) {
+  var cfg = BOOKS[k], book = state.books[k], dr = draft[k];
+  var spent = function () { return sum(book.entries); };
+
+  var left = bindOutput(el("output"), function () { return budgetOf(k) - spent(); });
+  var spentOut = el("span"), budgetOut = el("span");
+  updaters.push(function () {
+    spentOut.textContent = "Ausgegeben " + euro(spent());
+    budgetOut.textContent = "von " + euro(budgetOf(k));
+  });
+  app.append(el("section", {class: "card hero"},
+    el("h2", {text: cfg.title}), el("span", {text: "Verbleibend"}), left,
+    el("div", {class: "stats"}, spentOut, budgetOut)));
+
+  /* Neue Buchung */
+  var amount = el("input", {type: "text", inputmode: "decimal", class: "money", "aria-label": "Neuer Betrag", placeholder: "0,00", enterkeyhint: "done"});
+  amount.value = dr.raw || "";
+  amount.addEventListener("input", function () {
+    dr.raw = amount.value;
+    amount.classList.toggle("bad", Number.isNaN(parseMoney(amount.value)));
+  });
+  amount.style.fontSize = "34px"; amount.style.minHeight = "68px";
+  var date = el("input", {type: "date", id: "newdate", "aria-label": "Datum"});
+  date.value = dr.date || today();
+  date.addEventListener("input", function () { dr.date = date.value; });
+  var desc = null;
+  if (cfg.desc) {
+    desc = el("input", {type: "text", "aria-label": "Beschreibung", placeholder: "z. B. Bäcker", enterkeyhint: "done"});
+    desc.value = dr.desc || "";
+    desc.addEventListener("input", function () { dr.desc = desc.value; });
+  }
+  var form = el("form", {class: "card", novalidate: "", onsubmit: function (ev) {
+    ev.preventDefault();
+    var v = parseMoney(amount.value);
+    if (v === null || Number.isNaN(v) || v === 0) {
+      amount.classList.add("bad"); amount.focus(); toast("Bitte einen gültigen Betrag eingeben, z. B. 12,50."); return;
+    }
+    book.entries.push({id: uid(), date: date.value, desc: desc ? desc.value.trim() : "", amount: v});
+    draft[k] = {};
+    document.activeElement.blur();
+    save(); render();
+  }},
+    field("Betrag €", amount),
+    desc ? el("div", {class: "row"}, field("Beschreibung", desc)) : null,
+    el("div", {class: "row"}, field("Datum", date)),
+    el("div", {class: "row"}, el("button", {type: "submit", class: "primary", text: "Hinzufügen"})));
+  app.append(form);
+
+  /* Freibetrag */
+  var auto = moneyInput(function () { return budgetOf(k); }, function (v) { book.budget = v; }, "Freibetrag",
+    function () { return book.budget; });
+  var reset = el("button", {type: "button", class: "add", text: "↺ Wieder automatisch aus „" + cfg.source + "“", onclick: function () {
+    book.budget = null; changed(); auto.value = plain(budgetOf(k));
+  }});
+  var info = el("p", {class: "hint"});
+  updaters.push(function () {
+    auto.sync();
+    reset.hidden = book.budget == null;
+    info.textContent = book.budget == null ? "Automatisch aus „" + cfg.source + "“. Du kannst den Wert überschreiben."
+      : "Von Hand gesetzt. Automatisch wären es " + euro(autoBudget(k)) + ".";
+  });
+  app.append(el("section", {class: "card"}, field("Freibetrag €", auto), info, reset));
+
+  /* Buchungen, neueste oben; "Verbleibend" läuft in Eingabereihenfolge wie in der Tabelle */
+  var list = el("section", {class: "card"}, el("h2", {text: "Buchungen"}));
+  if (!book.entries.length) list.append(el("p", {class: "hint", text: "Noch keine Buchungen."}));
+  var rows = book.entries.map(function (e, idx) {
+    var d = el("input", {type: "date", "aria-label": "Datum der Buchung"});
+    d.value = e.date || "";
+    d.addEventListener("input", function () { e.date = d.value; changed(); });
+    var line = el("div", {class: "row"},
+      field("Betrag €", moneyInput(function () { return e.amount; }, function (v) { e.amount = v; }, "Betrag der Buchung")),
+      el("button", {type: "button", class: "del", text: "✕", "aria-label": "Buchung löschen", onclick: function () {
+        ask("Buchung über " + euro(e.amount || 0) + " löschen?", "Löschen", function () {
+          book.entries.splice(book.entries.indexOf(e), 1); save(); render();
+        });
+      }}));
+    var running = el("p", {class: "rest"});
+    updaters.push(function () {
+      var v = budgetOf(k) - sum(book.entries.slice(0, idx + 1));
+      running.textContent = "Verbleibend " + euro(v);
+      running.classList.toggle("neg", v < 0);
+    });
+    return el("div", {class: "item"},
+      cfg.desc ? el("div", {class: "row"}, textInput(e, "desc", "Beschreibung der Buchung", {placeholder: "Beschreibung"})) : null,
+      el("div", {class: "row"}, field("Datum", d)), line, running);
+  });
+  rows.reverse().forEach(function (r) { list.append(r); });
+  app.append(list);
+}
+
+/* ---------- Monat, Sicherung ---------- */
+function nextTitle(t) {
+  var m = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+  var hit = t.match(/^(.*?)(Jan|Feb|Mär|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez)[a-zä]*\.?\s+(\d{4})\s*$/);
+  if (!hit) return t;
+  var i = m.indexOf(hit[2]) + 1, y = Number(hit[3]);
+  if (i === 12) { i = 0; y++; }
+  return hit[1] + m[i] + " " + y;
+}
+function newMonth() {
+  ask("Neuen Monat beginnen? Alle Buchungen in Frei, Essen und Tanken werden gelöscht. Das lässt sich nicht rückgängig machen.", "Beginnen", function () {
+    Object.keys(BOOKS).forEach(function (k) { state.books[k] = {budget: null, entries: []}; });
+    state.title = nextTitle(state.title);
+    draft = {frei: {}, essen: {}, tank: {}};
+    save(); render(); scrollTo(0, 0);
+  });
+}
+function textDialog(message, value, okText, onOk) {
+  var d = document.getElementById("dlg");
+  var area = el("textarea", {"aria-label": "Sicherungstext"});
+  area.value = value;
+  d.replaceChildren(el("p", {text: message}), area,
+    el("div", {class: "row"},
+      el("button", {type: "button", text: "Schließen", onclick: function () { d.close(); }}),
+      el("button", {type: "button", class: "primary", text: okText, onclick: function () { onOk(area, d); }})));
+  d.showModal();
+}
+function backup() {
+  textDialog("Kopiere diesen Text und lege ihn z. B. in der Notizen-App ab.", JSON.stringify(state), "Kopieren", function (area, d) {
+    function manual() { area.focus(); area.select(); area.setSelectionRange(0, area.value.length); }
+    if (navigator.clipboard) navigator.clipboard.writeText(area.value).then(function () { d.close(); }, manual);
+    else manual();
+  });
+}
+function restore() {
+  textDialog("Füge hier deine Sicherung ein. Die aktuellen Daten werden ersetzt.", "", "Einspielen", function (area, d) {
+    var s = null;
+    try { s = JSON.parse(area.value.trim()); } catch (e) {}
+    if (!validState(s)) { area.value = ""; area.placeholder = "Das ist keine gültige Sicherung."; return; }
+    state = s; locked = false; draft = {frei: {}, essen: {}, tank: {}};
+    document.getElementById("warn").hidden = true;
+    d.close(); save(); render();
+  });
+}
+
+/* ---------- Aufbau ---------- */
+function render() {
+  var y = scrollY;
+  var app = document.getElementById("app");
+  updaters = [];
+  app.replaceChildren();
+  if (tab === "budget") renderBudget(app); else renderBook(app, tab);
+  document.getElementById("title").value = state.title;
+  [].forEach.call(document.querySelectorAll("nav button"), function (b) {
+    b.setAttribute("aria-selected", String(b.dataset.tab === tab));
+  });
+  refresh();
+  scrollTo(0, y);
+}
+
+[["budget", "Budget"], ["frei", BOOKS.frei.tab], ["essen", BOOKS.essen.tab], ["tank", BOOKS.tank.tab]].forEach(function (t) {
+  document.getElementById("tabs").append(el("button", {type: "button", role: "tab", "data-tab": t[0], text: t[1], onclick: function () {
+    tab = t[0]; render(); scrollTo(0, 0);
+  }}));
+});
+document.getElementById("title").addEventListener("input", function (e) { state.title = e.target.value; save(); });
+/* Zeilenhöhe der Namen nach Drehen neu berechnen */
+addEventListener("resize", function () {
+  [].forEach.call(document.querySelectorAll(".cellname"), function (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; });
+});
+/* App bleibt oft im Speicher: Datum beim Zurückkehren auf heute setzen */
+document.addEventListener("visibilitychange", function () {
+  var d = document.getElementById("newdate");
+  if (d && !document.hidden && !draft[tab].date) d.value = today();
+});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+render();
+</script>
+</body>
+</html>
