@@ -50,7 +50,7 @@ output.neg,.neg{color:var(--red)!important}
 .add{width:100%;margin-top:6px}
 .hint{font-size:14px;color:var(--muted);margin-top:6px}
 .stats{display:flex;justify-content:space-between;gap:8px;margin-top:8px;color:var(--muted);font-size:15px}
-form>*+*{margin-top:8px}
+.entry>*+*{margin-top:8px}
 .rest{text-align:right;font-size:15px;color:var(--muted);margin-top:6px}
 .bar{margin-top:8px;font-size:14px}
 .bar div{display:flex;justify-content:space-between;gap:8px}
@@ -96,6 +96,33 @@ h3{font-size:14px;color:var(--muted);margin:16px 0 0}
 .sheet input.cellwhen{font-size:16px;padding-left:4px;padding-right:2px}
 .tr.foot output{white-space:nowrap}
 .bar span:first-child{min-width:0;overflow-wrap:anywhere}
+.ledger{padding:12px 6px}
+.ledger h2{padding-left:4px}
+.lr{display:grid;grid-template-columns:52px minmax(0,1fr) 90px 66px 30px;align-items:center;border-top:1px solid var(--line);min-height:44px}
+.no-desc .lr{grid-template-columns:70px minmax(0,1fr) minmax(0,1fr) 40px}
+.lhead{border-top:0;min-height:26px;font-size:13px;color:var(--muted)}
+.lhead span{padding:0 4px}
+.lr input,.lr input.money{min-height:44px;font-size:16px;font-weight:400;background:transparent;border-radius:8px;padding:4px}
+.lr input:focus{background:var(--field)}
+.lr .num{text-align:right;padding:0 4px;font-variant-numeric:tabular-nums}
+.lr output{font-size:13px;letter-spacing:-.2px;color:var(--muted);white-space:nowrap}
+.lr button.del{min-width:0;min-height:44px;padding:0;font-size:16px}
+.datecell{position:relative;display:flex;align-items:center;min-height:44px;margin:0;padding:0 4px;font-size:15px;color:var(--text)}
+.datecell input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.konsum .tr:not(.head):not(.foot){grid-template-columns:minmax(0,1fr) 120px 40px}
+.konsum .tr.foot{grid-template-columns:minmax(0,1fr) 120px 40px}
+.konsum button.del{min-width:0;padding:0;font-size:16px;border-radius:0}
+.addrow{border-top:1px solid var(--line);padding:4px}
+.addrow .add{margin:0;min-height:44px}
+.lr textarea{width:100%;margin:0;height:44px;min-height:44px;resize:none;overflow:hidden;border:2px solid transparent;border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:16px;line-height:1.25;padding:10px 4px;overflow-wrap:anywhere}
+.lr textarea:focus{outline:none;border-color:var(--accent);background:var(--field)}
+#toast.ok{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:6px;
+  background:#e4f6e8;color:#17692b;font-size:14px;font-weight:600;padding:6px 14px 6px 8px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.12);pointer-events:none;animation:pop .25s ease-out}
+#toast.ok::before{content:"✓";display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#23823a;color:#fff;font-size:12px}
+@keyframes pop{from{opacity:0;transform:translateX(-50%) translateY(8px) scale(.9)}to{opacity:1;transform:translateX(-50%)}}
+@media (prefers-color-scheme:dark){#toast.ok{background:#12331b;color:#8ee6a2}}
+@media (prefers-reduced-motion:reduce){#toast.ok{animation:none}}
+.datecell{overflow:hidden}
 [hidden]{display:none!important}
 dialog{border:0;border-radius:16px;padding:16px;width:min(92vw,420px);background:var(--card);color:var(--text);margin:auto}
 dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -106,7 +133,7 @@ textarea{width:100%;height:120px;margin-top:10px;background:var(--field);color:v
 </head>
 <body>
 <header>
-  <input id="title" aria-label="Titel">
+  <input id="title" aria-label="Monatstitel">
   <div id="warn" role="alert" hidden></div>
 </header>
 <main id="app"></main>
@@ -116,6 +143,13 @@ textarea{width:100%;height:120px;margin-top:10px;background:var(--field);color:v
 
 <script>
 "use strict";
+var VERSION = "6";
+/* Programmfehler sichtbar machen, damit sie sich melden lassen */
+addEventListener("error", function (e) {
+  var w = document.getElementById("warn");
+  w.textContent = "Fehler (Version " + VERSION + "): " + e.message + " · Zeile " + e.lineno;
+  w.hidden = false; w.scrollIntoView();
+});
 var KEY = "budget-app-v1";
 var BOOKS = {
   frei:  {title: "Freie Kosten", tab: "Frei",   desc: true,  source: "Restgehalt"},
@@ -140,7 +174,7 @@ function defaults() {
     ],
     savings: [
       item("Tagesgeld", null, {}), item("Investment", 0), item("Sparplan"),
-      item("Konsumausgaben"), item("Konsumausgaben"), item("Konsumausgaben"), item("Konsumausgaben")
+      item("Konsumausgaben")
     ],
     books: {frei: {budget: null, entries: []}, essen: {budget: null, entries: []}, tank: {budget: null, entries: []}}
   };
@@ -212,6 +246,26 @@ try { if (localStorage.getItem(KEY + "-view") === "minimal") view = "minimal"; }
 var draft = {frei: {}, essen: {}, tank: {}};
 var updaters = [];
 
+/* Einmalig: unbenutzte Zusatzzeilen "Konsumausgaben" aus der früheren Vorlage entfernen */
+function bereinigeKonsum() {
+  if (locked || state.konsumBereinigt) return;
+  var kept = false;
+  state.savings = state.savings.filter(function (x) {
+    if (x.name !== "Konsumausgaben") return true;
+    var unused = !x.amount && !x.note && !x.when;
+    if (unused && kept) return false;
+    kept = true; return true;
+  });
+  state.konsumBereinigt = true;
+  save();
+}
+bereinigeKonsum();
+function addKonsum() {
+  state.savings.push(item("")); save(); render();
+  var names = document.querySelectorAll('[data-savings] [aria-label="Bezeichnung"]');
+  if (names.length) names[names.length - 1].focus();
+}
+
 /* ---------- DOM-Helfer ---------- */
 function el(tag, attrs) {
   var n = document.createElement(tag);
@@ -259,11 +313,11 @@ function moneyInput(get, set, label, raw) {
   return i;
 }
 var toastTimer;
-function toast(msg) {
+function toast(msg, ok) {
   var t = document.getElementById("toast");
-  t.textContent = msg; t.hidden = false;
+  t.textContent = msg; t.hidden = false; t.className = ok ? "ok" : "";
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { t.hidden = true; }, 4000);
+  toastTimer = setTimeout(function () { t.hidden = true; }, ok ? 1800 : 4000);
 }
 function bindOutput(node, calc) {
   updaters.push(function () { var v = calc(); node.textContent = euro(v); node.classList.toggle("neg", v < 0); });
@@ -284,10 +338,11 @@ function ask(message, okText, onOk) {
 /* ---------- Reiter Budget ---------- */
 function budgetSection(title, color, list, sumLabel, opts) {
   var card = el("section", {class: "card"}, el("h2", {class: color, text: title}));
+  if (list === state.savings) card.setAttribute("data-savings", "");
   list.forEach(function (x) {
     var linked = x.id === "einkaufen" || x.id === "tanken";
     var top = el("div", {class: "row"},
-      el("div", {class: "grow"}, textInput(x, "name", "Bezeichnung", {class: "name", placeholder: "Bezeichnung"})),
+      el("div", {class: "grow"}, textInput(x, "name", "Bezeichnung", {class: "name", placeholder: list === state.savings ? "Konsum" : "Bezeichnung"})),
       linked ? null : el("button", {type: "button", class: "del", text: "✕", "aria-label": "Zeile löschen: " + x.name, onclick: function () {
         ask("Zeile „" + (x.name || "ohne Namen") + "“ löschen?", "Löschen", function () {
           list.splice(list.indexOf(x), 1); save(); render();
@@ -301,7 +356,8 @@ function budgetSection(title, color, list, sumLabel, opts) {
     if (linked) box.append(el("p", {class: "hint", text: "→ wird als Freibetrag in „" + (x.id === "einkaufen" ? "Essen" : "Tanken") + "“ übernommen"}));
     card.append(box);
   });
-  card.append(el("button", {type: "button", class: "add", text: "+ Zeile", onclick: function () {
+  var konsum = list === state.savings;
+  card.append(el("button", {type: "button", class: "add", text: konsum ? "+ Konsumausgabe" : "+ Zeile", onclick: konsum ? addKonsum : function () {
     list.push(item("", null)); save(); render();
   }}));
   var out = bindOutput(el("output"), function () { return sum(list); });
@@ -323,7 +379,7 @@ function ranked(list) {
 function byDescription(entries) {
   var groups = new Map();
   entries.forEach(function (e) {
-    var name = (e.desc || "").trim() || "ohne Beschreibung", key = name.toLowerCase();
+    var name = (e.desc || "").trim() || "ohne Titel", key = name.toLowerCase();
     var g = groups.get(key) || {name: name, amount: 0};
     g.amount += e.amount || 0; groups.set(key, g);
   });
@@ -349,31 +405,40 @@ function statsCard() {
         el("div", {}, el("span", {text: BOOKS[k].title}), el("span", {class: "val", text: euro(used) + " von " + euro(budget)})), bar));
     });
     var free = ranked(byDescription(state.books.frei.entries));
-    if (free.length) out = out.concat(el("h3", {text: "Freie Kosten nach Beschreibung"}), free);
+    if (free.length) out = out.concat(el("h3", {text: "Freie Kosten nach Titel"}), free);
     box.replaceChildren.apply(box, out);
   });
   return card;
 }
 
 /* ---------- Minimalansicht: Tabellen wie in Numbers ---------- */
-function nameCell(x) {
-  var t = el("textarea", {rows: "1", class: "cellname", "aria-label": "Bezeichnung", enterkeyhint: "done"});
-  t.value = x.name;
+function nameCell(x, key, label, hint) {
+  key = key || "name";
+  var t = el("textarea", {rows: "1", class: "cellname", "aria-label": label || "Bezeichnung", placeholder: hint || "", enterkeyhint: "done"});
+  t.value = x[key] || "";
   function fit() { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
-  t.addEventListener("input", function () { x.name = t.value.replace(/\n/g, " "); fit(); changed(); });
+  t.addEventListener("input", function () { x[key] = t.value.replace(/\n/g, " "); fit(); changed(); });
   t.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); t.blur(); } });
   requestAnimationFrame(fit);
   return t;
 }
 function sheet(color, title, list, sumLabel, withWhen) {
-  var t = el("section", {class: "sheet " + color + (withWhen ? " when" : "")},
+  var konsum = list === state.savings;
+  var t = el("section", {class: "sheet " + color + (withWhen ? " when" : "") + (konsum ? " konsum" : "")},
     el("div", {class: "tr head"}, el("h2", {text: title}), withWhen ? el("span", {text: "Wann?"}) : null));
+  if (konsum) t.setAttribute("data-savings", "");
   list.forEach(function (x) {
-    t.append(el("div", {class: "tr"}, nameCell(x),
+    t.append(el("div", {class: "tr"}, nameCell(x, "name", "Bezeichnung", konsum ? "Konsum" : ""),
       moneyInput(function () { return x.amount; }, function (v) { x.amount = v; }, "Betrag " + x.name),
-      withWhen ? textInput(x, "when", "Wann", {class: "cellwhen"}) : null));
+      withWhen ? textInput(x, "when", "Wann", {class: "cellwhen"}) : null,
+      !konsum ? null : el("button", {type: "button", class: "del", text: "✕", "aria-label": "Zeile löschen: " + x.name, onclick: function () {
+        ask("Zeile „" + (x.name || "ohne Namen") + "“ löschen?", "Löschen", function () {
+          list.splice(list.indexOf(x), 1); save(); render();
+        });
+      }})));
   });
   var out = bindOutput(el("output"), function () { return sum(list); });
+  if (konsum) t.append(el("div", {class: "addrow"}, el("button", {type: "button", class: "add", text: "+ Konsumausgabe", onclick: addKonsum})));
   t.append(el("div", {class: "tr foot"}, el("span", {text: sumLabel}), out));
   return t;
 }
@@ -401,8 +466,9 @@ function viewSwitch() {
 function adminCard() {
   return el("section", {class: "card"},
     el("h2", {text: "Verwaltung"}),
+    el("p", {class: "hint", text: "Version " + VERSION}),
     el("button", {type: "button", class: "primary", text: "Neuer Monat", onclick: newMonth}),
-    el("p", {class: "hint", text: "Posten und Beträge bleiben. Die Buchungen in Frei, Essen und Tanken werden gelöscht."}),
+    el("p", {class: "hint", text: "Posten und Beträge bleiben. Die Ausgaben in Frei, Essen und Tanken werden gelöscht."}),
     el("p", {class: "hint", text: "Deine Daten liegen nur auf diesem Gerät. Sichere sie ab und zu, vor allem bevor du das Icon löschst."}),
     el("div", {class: "row"},
       el("button", {type: "button", class: "grow", text: "Sichern", onclick: backup}),
@@ -458,25 +524,29 @@ function renderBook(app, k) {
   date.addEventListener("input", function () { dr.date = date.value; });
   var desc = null;
   if (cfg.desc) {
-    desc = el("input", {type: "text", "aria-label": "Beschreibung", placeholder: "z. B. Bäcker", enterkeyhint: "done"});
+    desc = el("input", {type: "text", "aria-label": "Titel", placeholder: "z. B. Bäcker", enterkeyhint: "done"});
     desc.value = dr.desc || "";
     desc.addEventListener("input", function () { dr.desc = desc.value; });
   }
-  var form = el("form", {class: "card", novalidate: "", onsubmit: function (ev) {
-    ev.preventDefault();
+  /* Bewusst kein <form>: abgeschottete Vorschaufenster blockieren das Absenden */
+  function addEntry() {
     var v = parseMoney(amount.value);
     if (v === null || Number.isNaN(v) || v === 0) {
       amount.classList.add("bad"); amount.focus(); toast("Bitte einen gültigen Betrag eingeben, z. B. 12,50."); return;
     }
     book.entries.push({id: uid(), date: date.value, desc: desc ? desc.value.trim() : "", amount: v});
     draft[k] = {};
-    document.activeElement.blur();
     save(); render();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    toast("Hinzugefügt · " + euro(v), true);
+  }
+  var form = el("div", {class: "card entry", onkeydown: function (ev) {
+    if (ev.key === "Enter" && ev.target.tagName === "INPUT") { ev.preventDefault(); addEntry(); }
   }},
     field("Betrag €", amount),
-    desc ? el("div", {class: "row"}, field("Beschreibung", desc)) : null,
+    desc ? el("div", {class: "row"}, field("Titel", desc)) : null,
     el("div", {class: "row"}, field("Datum", date)),
-    el("div", {class: "row"}, el("button", {type: "submit", class: "primary", text: "Hinzufügen"})));
+    el("div", {class: "row"}, el("button", {type: "button", class: "primary", text: "Hinzufügen", onclick: addEntry})));
   app.append(form);
 
   /* Freibetrag */
@@ -494,32 +564,43 @@ function renderBook(app, k) {
   });
   app.append(el("section", {class: "card"}, field("Freibetrag €", auto), info, reset));
 
-  /* Buchungen, neueste oben; "Verbleibend" läuft in Eingabereihenfolge wie in der Tabelle */
-  var list = el("section", {class: "card"}, el("h2", {text: "Buchungen"}));
-  if (!book.entries.length) list.append(el("p", {class: "hint", text: "Noch keine Buchungen."}));
+  /* Ausgaben als Tabelle, neueste oben; "Rest" läuft in Eingabereihenfolge wie in Numbers */
+  var list = el("section", {class: "card ledger " + (cfg.desc ? "with-desc" : "no-desc")}, el("h2", {text: "Ausgaben"}));
+  if (!book.entries.length) list.append(el("p", {class: "hint", text: "Noch keine Ausgaben."}));
+  else list.append(el("div", {class: "lr lhead"},
+    el("span", {text: "Datum"}), cfg.desc ? el("span", {text: "Titel"}) : null,
+    el("span", {class: "num", text: "Betrag"}), el("span", {class: "num", text: "Rest"}), el("span")));
   var rows = book.entries.map(function (e, idx) {
-    var d = el("input", {type: "date", "aria-label": "Datum der Buchung"});
-    d.value = e.date || "";
-    d.addEventListener("input", function () { e.date = d.value; changed(); });
-    var line = el("div", {class: "row"},
-      field("Betrag €", moneyInput(function () { return e.amount; }, function (v) { e.amount = v; }, "Betrag der Buchung")),
-      el("button", {type: "button", class: "del", text: "✕", "aria-label": "Buchung löschen", onclick: function () {
-        ask("Buchung über " + euro(e.amount || 0) + " löschen?", "Löschen", function () {
+    var running = el("output", {class: "num"});
+    updaters.push(function () {
+      var v = budgetOf(k) - sum(book.entries.slice(0, idx + 1));
+      running.textContent = nf.format(v / 100);
+      running.classList.toggle("neg", v < 0);
+    });
+    return el("div", {class: "lr"},
+      dateCell(e),
+      cfg.desc ? nameCell(e, "desc", "Titel der Ausgabe", "Titel") : null,
+      moneyInput(function () { return e.amount; }, function (v) { e.amount = v; }, "Betrag der Ausgabe"),
+      running,
+      el("button", {type: "button", class: "del", text: "✕", "aria-label": "Ausgabe löschen", onclick: function () {
+        ask("Ausgabe über " + euro(e.amount || 0) + " löschen?", "Löschen", function () {
           book.entries.splice(book.entries.indexOf(e), 1); save(); render();
         });
       }}));
-    var running = el("p", {class: "rest"});
-    updaters.push(function () {
-      var v = budgetOf(k) - sum(book.entries.slice(0, idx + 1));
-      running.textContent = "Verbleibend " + euro(v);
-      running.classList.toggle("neg", v < 0);
-    });
-    return el("div", {class: "item"},
-      cfg.desc ? el("div", {class: "row"}, textInput(e, "desc", "Beschreibung der Buchung", {placeholder: "Beschreibung"})) : null,
-      el("div", {class: "row"}, field("Datum", d)), line, running);
   });
   rows.reverse().forEach(function (r) { list.append(r); });
   app.append(list);
+}
+/* Kurzes Datum; darüber liegt unsichtbar das echte Datumsfeld, ein Tipp öffnet den Kalender */
+function dateCell(e) {
+  var text = el("span");
+  function show() { var p = (e.date || "").split("-"); text.textContent = p.length === 3 ? p[2] + "." + p[1] + "." : "–"; }
+  var d = el("input", {type: "date", "aria-label": "Datum der Ausgabe"});
+  d.value = e.date || "";
+  d.addEventListener("input", function () { e.date = d.value; show(); changed(); });
+  d.addEventListener("click", function () { try { d.showPicker(); } catch (x) {} });
+  show();
+  return el("label", {class: "datecell"}, text, d);
 }
 
 /* ---------- Monat, Sicherung ---------- */
@@ -532,7 +613,7 @@ function nextTitle(t) {
   return hit[1] + m[i] + " " + y;
 }
 function newMonth() {
-  ask("Neuen Monat beginnen? Alle Buchungen in Frei, Essen und Tanken werden gelöscht. Das lässt sich nicht rückgängig machen.", "Beginnen", function () {
+  ask("Neuen Monat beginnen? Alle Ausgaben in Frei, Essen und Tanken werden gelöscht. Das lässt sich nicht rückgängig machen.", "Beginnen", function () {
     Object.keys(BOOKS).forEach(function (k) { state.books[k] = {budget: null, entries: []}; });
     state.title = nextTitle(state.title);
     draft = {frei: {}, essen: {}, tank: {}};
@@ -563,7 +644,7 @@ function restore() {
     if (!validState(s)) { area.value = ""; area.placeholder = "Das ist keine gültige Sicherung."; return; }
     state = s; locked = false; draft = {frei: {}, essen: {}, tank: {}};
     document.getElementById("warn").hidden = true;
-    d.close(); save(); render();
+    d.close(); bereinigeKonsum(); save(); render();
   });
 }
 
