@@ -123,6 +123,13 @@ h3{font-size:14px;color:var(--muted);margin:16px 0 0}
 @media (prefers-color-scheme:dark){#toast.ok{background:#12331b;color:#8ee6a2}}
 @media (prefers-reduced-motion:reduce){#toast.ok{animation:none}}
 .datecell{overflow:hidden}
+.item.done,.tr.done{position:relative}
+.item.done::before,.tr.done::before{content:"✓";position:absolute;left:6px;top:35px;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;z-index:1;pointer-events:none}
+.tr.done::before{top:50%}
+@media (prefers-color-scheme:dark){.item.done::before,.tr.done::before{color:#000}}
+.item.done .name,.tr.done textarea,.tr.done input.money{color:var(--green);text-decoration:line-through;text-decoration-thickness:1.5px}
+.item.done .name,.tr.done textarea{padding-left:30px}
+.item.done input.money{color:var(--green);text-decoration:line-through}
 [hidden]{display:none!important}
 dialog{border:0;border-radius:16px;padding:16px;width:min(92vw,420px);background:var(--card);color:var(--text);margin:auto}
 dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -143,7 +150,7 @@ textarea{width:100%;height:120px;margin-top:10px;background:var(--field);color:v
 
 <script>
 "use strict";
-var VERSION = "6";
+var VERSION = "7";
 /* Programmfehler sichtbar machen, damit sie sich melden lassen */
 addEventListener("error", function (e) {
   var w = document.getElementById("warn");
@@ -335,6 +342,27 @@ function ask(message, okText, onOk) {
   d.showModal();
 }
 
+/* ---------- Fälligkeit: "Wann?" auswerten ---------- */
+/* Erkannt werden "15.12.2026", "15.12.26", "15.12." (laufendes Jahr) und "01." bzw. "Monatsanfang 01."
+   (Tag im laufenden Monat). Alles andere wird nicht ausgewertet. Erledigt = Datum liegt vor heute. */
+function dueDate(text, now) {
+  var t = String(text || ""), m;
+  var y = now.getFullYear(), mo = now.getMonth(), d;
+  if ((m = t.match(/(\d{1,2})\.\s?(\d{1,2})\.(?:\s?(\d{4}|\d{2})(?!\d))?/))) {
+    d = +m[1]; mo = +m[2] - 1;
+    if (m[3]) y = m[3].length === 2 ? 2000 + +m[3] : +m[3];
+  } else if ((m = t.match(/(?:^|[^\d.,])(\d{1,2})\.(?!\d)/))) {
+    d = +m[1];
+  } else return null;
+  var date = new Date(y, mo, d);
+  if (date.getFullYear() !== y || date.getMonth() !== mo || date.getDate() !== d) return null;
+  return date;
+}
+function isPaid(text) {
+  var now = new Date(), due = dueDate(text, now);
+  return !!due && due < new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
 /* ---------- Reiter Budget ---------- */
 function budgetSection(title, color, list, sumLabel, opts) {
   var card = el("section", {class: "card"}, el("h2", {class: color, text: title}));
@@ -353,6 +381,7 @@ function budgetSection(title, color, list, sumLabel, opts) {
     var note = field("Notiz", textInput(x, "note", "Notiz"));
     line.append(opts.when ? field("Wann?", textInput(x, "when", "Wann")) : note);
     var box = el("div", {class: "item"}, top, line, opts.when ? el("div", {class: "row"}, note) : null);
+    if (opts.when) updaters.push(function () { box.classList.toggle("done", isPaid(x.when)); });
     if (linked) box.append(el("p", {class: "hint", text: "→ wird als Freibetrag in „" + (x.id === "einkaufen" ? "Essen" : "Tanken") + "“ übernommen"}));
     card.append(box);
   });
@@ -428,14 +457,16 @@ function sheet(color, title, list, sumLabel, withWhen) {
     el("div", {class: "tr head"}, el("h2", {text: title}), withWhen ? el("span", {text: "Wann?"}) : null));
   if (konsum) t.setAttribute("data-savings", "");
   list.forEach(function (x) {
-    t.append(el("div", {class: "tr"}, nameCell(x, "name", "Bezeichnung", konsum ? "Konsum" : ""),
+    var tr = el("div", {class: "tr"}, nameCell(x, "name", "Bezeichnung", konsum ? "Konsum" : ""),
       moneyInput(function () { return x.amount; }, function (v) { x.amount = v; }, "Betrag " + x.name),
       withWhen ? textInput(x, "when", "Wann", {class: "cellwhen"}) : null,
       !konsum ? null : el("button", {type: "button", class: "del", text: "✕", "aria-label": "Zeile löschen: " + x.name, onclick: function () {
         ask("Zeile „" + (x.name || "ohne Namen") + "“ löschen?", "Löschen", function () {
           list.splice(list.indexOf(x), 1); save(); render();
         });
-      }})));
+      }}));
+    if (withWhen) updaters.push(function () { tr.classList.toggle("done", isPaid(x.when)); });
+    t.append(tr);
   });
   var out = bindOutput(el("output"), function () { return sum(list); });
   if (konsum) t.append(el("div", {class: "addrow"}, el("button", {type: "button", class: "add", text: "+ Konsumausgabe", onclick: addKonsum})));
@@ -677,6 +708,7 @@ addEventListener("resize", function () {
 document.addEventListener("visibilitychange", function () {
   var d = document.getElementById("newdate");
   if (d && !document.hidden && !draft[tab].date) d.value = today();
+  if (!document.hidden) refresh(); /* Erledigt-Markierung nach Tageswechsel aktualisieren */
 });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
 render();
