@@ -95,6 +95,12 @@ h3{font-size:14px;color:var(--muted);margin:16px 0 0}
 .when .tr.foot output{grid-column:span 2}
 .sheet input.cellwhen{font-size:16px;padding-left:4px;padding-right:2px}
 .tr.foot output{white-space:nowrap}
+.total.open{border-top:1px dashed var(--line);margin-top:0;padding-top:8px;font-weight:600;font-size:14px;color:var(--blue)}
+.total.open output{font-size:16px}
+.tr.foot.open{font-weight:600;font-size:13px;color:var(--blue)}
+.tr.foot.open>*{padding:6px 8px}
+.total.open output,.tr.foot.open output{color:var(--blue)}
+.tr.foot.open output{font-size:14px}
 .bar span:first-child{min-width:0;overflow-wrap:anywhere}
 .ledger{padding:12px 6px}
 .ledger h2{padding-left:4px}
@@ -150,7 +156,7 @@ textarea{width:100%;height:120px;margin-top:10px;background:var(--field);color:v
 
 <script>
 "use strict";
-var VERSION = "7";
+var VERSION = "8";
 /* Programmfehler sichtbar machen, damit sie sich melden lassen */
 addEventListener("error", function (e) {
   var w = document.getElementById("warn");
@@ -358,6 +364,7 @@ function dueDate(text, now) {
   if (date.getFullYear() !== y || date.getMonth() !== mo || date.getDate() !== d) return null;
   return date;
 }
+function openSum(list) { return list.reduce(function (a, x) { return a + (isPaid(x.when) ? 0 : (x.amount || 0)); }, 0); }
 function isPaid(text) {
   var now = new Date(), due = dueDate(text, now);
   return !!due && due < new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -391,6 +398,10 @@ function budgetSection(title, color, list, sumLabel, opts) {
   }}));
   var out = bindOutput(el("output"), function () { return sum(list); });
   card.append(el("div", {class: "total"}, el("span", {text: sumLabel}), out));
+  if (opts.when) {
+    var openOut = bindOutput(el("output"), function () { return openSum(list); });
+    card.append(el("div", {class: "total open"}, el("span", {text: "davon noch offen"}), openOut));
+  }
   return card;
 }
 
@@ -471,6 +482,10 @@ function sheet(color, title, list, sumLabel, withWhen) {
   var out = bindOutput(el("output"), function () { return sum(list); });
   if (konsum) t.append(el("div", {class: "addrow"}, el("button", {type: "button", class: "add", text: "+ Konsumausgabe", onclick: addKonsum})));
   t.append(el("div", {class: "tr foot"}, el("span", {text: sumLabel}), out));
+  if (withWhen) {
+    var openOut = bindOutput(el("output"), function () { return openSum(list); });
+    t.append(el("div", {class: "tr foot open"}, el("span", {text: "davon noch offen"}), openOut));
+  }
   return t;
 }
 function renderMinimal(app) {
