@@ -71,6 +71,10 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);b
 .spled .lr{grid-template-columns:56px minmax(0,1fr) 96px 40px}
 .standout{display:block;font-size:22px;font-weight:700;text-align:right;padding:12px 4px;font-variant-numeric:tabular-nums;color:var(--blue)}
 .sp-add{margin-top:10px}
+.accfold{min-width:44px;width:44px;padding:0;background:transparent}
+.accfold .chev{display:inline-block;font-size:14px;color:var(--muted);transition:transform .15s}
+.accfold[aria-expanded=false] .chev{transform:rotate(-90deg)}
+.accsum{font-weight:700;color:var(--blue);white-space:nowrap;font-variant-numeric:tabular-nums;padding:0 4px}
 #warn{background:var(--red);color:#fff;border-radius:12px;padding:10px;margin-top:10px}
 #toast{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--red);color:#fff;border-radius:12px;padding:12px;text-align:center;z-index:4}
 .toprest{border-top:0;padding:12px;margin-top:8px}
@@ -169,7 +173,7 @@ textarea{width:100%;height:120px;margin-top:10px;background:var(--field);color:v
 
 <script>
 "use strict";
-var VERSION = "11";
+var VERSION = "12";
 /* Programmfehler sichtbar machen, damit sie sich melden lassen */
 addEventListener("error", function (e) {
   var w = document.getElementById("warn");
@@ -719,13 +723,19 @@ function renderSparen(app) {
 }
 function accountCard(a) {
   var card = el("section", {class: "card"});
+  var accId = "acc-" + a.id, accOpen = !ui.collapsed[accId];
   card.append(el("div", {class: "row"},
+    el("button", {type: "button", class: "accfold", "aria-expanded": String(accOpen), "aria-label": "Konto ein- oder ausklappen", onclick: function () {
+      ui.collapsed[accId] = accOpen; saveUi(); render();
+    }}, el("span", {class: "chev", text: "▾"})),
     el("div", {class: "grow"}, textInput(a, "name", "Kontoname", {class: "name", placeholder: "Tagesgeld"})),
+    accOpen ? null : bindOutput(el("output", {class: "accsum"}), function () { return kontoStand(a); }),
     el("button", {type: "button", class: "del", text: "✕", "aria-label": "Konto löschen: " + a.name, onclick: function () {
       ask("Konto „" + (a.name || "ohne Namen") + "“ mit allen Einzahlungen löschen?", "Löschen", function () {
         var l = state.sparen.accounts; l.splice(l.indexOf(a), 1); save(); render();
       });
     }})));
+  if (!accOpen) return card;
   card.append(el("div", {class: "row"},
     field("Anfangsbetrag €", moneyInput(function () { return a.start; }, function (v) { a.start = v; }, "Anfangsbetrag " + a.name)),
     el("div", {class: "grow"}, el("label", {text: "Aktueller Stand"}), bindOutput(el("output", {class: "standout"}), function () { return kontoStand(a); }))));
