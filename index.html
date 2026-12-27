@@ -56,12 +56,23 @@ output.neg,.neg{color:var(--red)!important}
 .bar div{display:flex;justify-content:space-between;gap:8px}
 .bar i{display:block;height:8px;border-radius:4px;background:var(--red);margin-top:2px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
-nav button{flex:1;background:transparent;color:var(--muted);font-size:15px;padding:6px 2px}
-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-nav .tabamt{font-size:9px;font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.85}
-nav button[aria-selected=true]{color:var(--accent);background:var(--field)}
+#menubtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;background:var(--field);color:var(--accent);font-size:17px}
+#menubtn small{font-size:11px;font-weight:400;opacity:.85;font-variant-numeric:tabular-nums}
+#menu{position:absolute;left:6px;right:6px;bottom:100%;max-width:620px;margin:0 auto 6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#menu button{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:52px;background:transparent;color:var(--text);font-size:17px;padding:8px 14px}
+#menu button[aria-selected=true]{background:var(--field);color:var(--accent)}
+#menu .tabamt{font-size:13px;font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+#menu .tabamt.neg{color:var(--red)}
+.fold{display:flex;width:100%;align-items:center;gap:8px;min-height:44px;background:transparent;padding:0 4px;text-align:left;font-size:20px;font-weight:700}
+.fold .sum{margin-left:auto;font-size:15px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.fold .chev{font-size:14px;color:var(--muted);transition:transform .15s}
+.fold[aria-expanded=false] .chev{transform:rotate(-90deg)}
+.spled{margin-top:10px}
+.spled .lr{grid-template-columns:56px minmax(0,1fr) 96px 40px}
+.standout{display:block;font-size:22px;font-weight:700;text-align:right;padding:12px 4px;font-variant-numeric:tabular-nums;color:var(--blue)}
+.sp-add{margin-top:10px}
 #warn{background:var(--red);color:#fff;border-radius:12px;padding:10px;margin-top:10px}
-#toast{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--red);color:#fff;border-radius:12px;padding:12px;text-align:center;z-index:6}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--red);color:#fff;border-radius:12px;padding:12px;text-align:center;z-index:4}
 .toprest{border-top:0;padding:12px;margin-top:8px}
 .name{font-size:16px}
 .item input.money{font-size:20px;padding:8px}
@@ -153,12 +164,12 @@ textarea{width:100%;height:120px;margin-top:10px;background:var(--field);color:v
 </header>
 <main id="app"></main>
 <div id="toast" role="status" hidden></div>
-<nav id="tabs" role="tablist"></nav>
+<nav id="tabs"><div id="menu" role="menu" hidden></div><button type="button" id="menubtn" aria-haspopup="true" aria-expanded="false"></button></nav>
 <dialog id="dlg"></dialog>
 
 <script>
 "use strict";
-var VERSION = "10";
+var VERSION = "11";
 /* Programmfehler sichtbar machen, damit sie sich melden lassen */
 addEventListener("error", function (e) {
   var w = document.getElementById("warn");
@@ -255,6 +266,26 @@ function save() {
 }
 
 var state = load();
+function newAccount(name) { return {id: uid(), name: name || "", start: null, deposits: []}; }
+/* Sparbereich nachrüsten (ältere Daten und Sicherungen kennen ihn noch nicht) */
+function ensureSparen() {
+  var a = state.sparen && Array.isArray(state.sparen.accounts) ? state.sparen.accounts : null;
+  if (!a) { state.sparen = {accounts: [newAccount("Tagesgeld")]}; return; }
+  state.sparen.accounts = a.filter(function (x) { return x && typeof x === "object"; }).map(function (x) {
+    return {
+      id: typeof x.id === "string" ? x.id : uid(), name: typeof x.name === "string" ? x.name : "",
+      start: Number.isFinite(x.start) ? x.start : null,
+      deposits: (Array.isArray(x.deposits) ? x.deposits : []).filter(function (d) { return d && typeof d === "object"; }).map(function (d) {
+        return {id: typeof d.id === "string" ? d.id : uid(), date: typeof d.date === "string" ? d.date : "", amount: Number.isFinite(d.amount) ? d.amount : 0};
+      })
+    };
+  });
+}
+ensureSparen(); save();
+/* Auf-/Zugeklapptes merkt sich die App getrennt von den Budgetdaten */
+var ui = {collapsed: {}};
+try { var u0 = JSON.parse(localStorage.getItem(KEY + "-ui") || "null"); if (u0 && u0.collapsed && typeof u0.collapsed === "object") ui.collapsed = u0.collapsed; } catch (e) {}
+function saveUi() { try { localStorage.setItem(KEY + "-ui", JSON.stringify(ui)); } catch (e) {} }
 var tab = "budget";
 var view = "detail";
 try { if (localStorage.getItem(KEY + "-view") === "minimal") view = "minimal"; } catch (e) {}
@@ -293,15 +324,28 @@ function el(tag, attrs) {
   return n;
 }
 function refresh() { updaters.forEach(function (f) { f(); }); updateTabs(); }
-/* Restbetrag in Klammern unter den Reitern Frei/Essen/Tanken */
+/* Reiter im Menü; Restbeträge in Klammern */
+var TABS = [["budget", "Budget"], ["frei", BOOKS.frei.tab], ["essen", BOOKS.essen.tab], ["tank", BOOKS.tank.tab], ["sparen", "Sparen"]];
+function kontoStand(a) { return (a.start || 0) + sum(a.deposits); }
+function sparTotal() { return state.sparen.accounts.reduce(function (t, a) { return t + kontoStand(a); }, 0); }
+function tabAmount(k) {
+  if (k === "sparen") return sparTotal();
+  if (BOOKS[k]) return budgetOf(k) - sum(state.books[k].entries);
+  return null;
+}
 function updateTabs() {
-  ["frei", "essen", "tank"].forEach(function (k) {
-    var n = document.querySelector('nav button[data-tab="' + k + '"] .tabamt');
-    if (!n || !state || !state.books || !state.books[k]) return;
-    var v = budgetOf(k) - sum(state.books[k].entries);
-    n.textContent = "(" + euro(v) + ")";
-    n.classList.toggle("neg", v < 0);
+  if (!state || !state.books || !state.sparen) return;
+  TABS.forEach(function (t) {
+    var n = document.querySelector('#menu button[data-tab="' + t[0] + '"] .tabamt'), v = tabAmount(t[0]);
+    if (!n) return;
+    n.textContent = v == null ? "" : "(" + euro(v) + ")";
+    n.classList.toggle("neg", v != null && v < 0);
   });
+  var cur = tabAmount(tab), lab = document.getElementById("menulabel"), amt = document.getElementById("menuamt");
+  if (!lab) return;
+  lab.textContent = TABS.filter(function (t) { return t[0] === tab; })[0][1];
+  amt.textContent = cur == null ? "" : "(" + euro(cur) + ")";
+  amt.classList.toggle("neg", cur != null && cur < 0);
 }
 function changed() { save(); refresh(); }
 function field(label, input, cls) { return el("div", {class: cls || "grow"}, el("label", {text: label}), input); }
@@ -380,6 +424,16 @@ function openSum(list) { return list.reduce(function (a, x) { return a + (isPaid
 function isPaid(text) {
   var now = new Date(), due = dueDate(text, now);
   return !!due && due < new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+/* Überschrift zum Ein- und Ausklappen; merkt sich den Zustand */
+function foldHead(id, title, count, sumFn) {
+  var open = !ui.collapsed[id];
+  var sumOut = el("span", {class: "sum"});
+  updaters.push(function () { sumOut.textContent = sumFn ? euro(sumFn()) : ""; });
+  return el("button", {type: "button", class: "fold", "aria-expanded": String(open), onclick: function () {
+    ui.collapsed[id] = open; saveUi(); render();
+  }}, el("span", {text: title + (count != null ? " (" + count + ")" : "")}), sumOut, el("span", {class: "chev", text: "▾"}));
 }
 
 /* ---------- Reiter Budget ---------- */
@@ -623,7 +677,9 @@ function renderBook(app, k) {
   app.append(el("section", {class: "card"}, field("Freibetrag €", auto), info, reset));
 
   /* Ausgaben als Tabelle, neueste oben; "Rest" läuft in Eingabereihenfolge wie in Numbers */
-  var list = el("section", {class: "card ledger " + (cfg.desc ? "with-desc" : "no-desc")}, el("h2", {text: "Ausgaben"}));
+  var list = el("section", {class: "card ledger " + (cfg.desc ? "with-desc" : "no-desc")},
+    foldHead("book-" + k, "Ausgaben", book.entries.length, function () { return sum(book.entries); }));
+  if (!ui.collapsed["book-" + k]) {
   if (!book.entries.length) list.append(el("p", {class: "hint", text: "Noch keine Ausgaben."}));
   else list.append(el("div", {class: "lr lhead"},
     el("span", {text: "Datum"}), cfg.desc ? el("span", {text: "Titel"}) : null,
@@ -647,7 +703,81 @@ function renderBook(app, k) {
       }}));
   });
   rows.reverse().forEach(function (r) { list.append(r); });
+  }
   app.append(list);
+}
+/* ---------- Reiter Sparen ---------- */
+function renderSparen(app) {
+  var accs = state.sparen.accounts;
+  app.append(el("section", {class: "card hero"}, el("h2", {text: "Sparbereich"}), el("span", {text: "Tagesgeld gesamt"}),
+    bindOutput(el("output"), sparTotal)));
+  if (!accs.length) app.append(el("p", {class: "hint", text: "Noch kein Konto. Lege unten eines an."}));
+  accs.forEach(function (a) { app.append(accountCard(a)); });
+  app.append(el("button", {type: "button", class: "add", text: "+ Konto", onclick: function () {
+    accs.push(newAccount("Tagesgeld")); save(); render();
+  }}));
+}
+function accountCard(a) {
+  var card = el("section", {class: "card"});
+  card.append(el("div", {class: "row"},
+    el("div", {class: "grow"}, textInput(a, "name", "Kontoname", {class: "name", placeholder: "Tagesgeld"})),
+    el("button", {type: "button", class: "del", text: "✕", "aria-label": "Konto löschen: " + a.name, onclick: function () {
+      ask("Konto „" + (a.name || "ohne Namen") + "“ mit allen Einzahlungen löschen?", "Löschen", function () {
+        var l = state.sparen.accounts; l.splice(l.indexOf(a), 1); save(); render();
+      });
+    }})));
+  card.append(el("div", {class: "row"},
+    field("Anfangsbetrag €", moneyInput(function () { return a.start; }, function (v) { a.start = v; }, "Anfangsbetrag " + a.name)),
+    el("div", {class: "grow"}, el("label", {text: "Aktueller Stand"}), bindOutput(el("output", {class: "standout"}), function () { return kontoStand(a); }))));
+
+  /* Einzahlung hinzufügen (Abhebung mit Minus) */
+  var amount = el("input", {type: "text", inputmode: "decimal", class: "money", "aria-label": "Betrag der Einzahlung", placeholder: "0,00", enterkeyhint: "done"});
+  amount.addEventListener("input", function () { amount.classList.toggle("bad", Number.isNaN(parseMoney(amount.value))); });
+  var date = el("input", {type: "date", "aria-label": "Datum der Einzahlung"});
+  date.value = today();
+  function addDeposit() {
+    var v = parseMoney(amount.value);
+    if (v === null || Number.isNaN(v) || v === 0) {
+      amount.classList.add("bad"); amount.focus(); toast("Bitte einen gültigen Betrag eingeben, z. B. 250,00."); return;
+    }
+    a.deposits.push({id: uid(), date: date.value, amount: v});
+    save(); render();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    toast((v < 0 ? "Abgehoben · " : "Eingezahlt · ") + euro(Math.abs(v)), true);
+  }
+  card.append(el("div", {class: "sp-add", onkeydown: function (ev) {
+    if (ev.key === "Enter" && ev.target.tagName === "INPUT") { ev.preventDefault(); addDeposit(); }
+  }},
+    el("div", {class: "row"}, field("Einzahlung €", amount), field("Datum", date)),
+    el("div", {class: "row"}, el("button", {type: "button", class: "primary", text: "+ Einzahlen", onclick: addDeposit})),
+    el("p", {class: "hint", text: "Abhebung: Betrag mit Minus eingeben, z. B. −50."})));
+
+  var id = "sp-" + a.id;
+  var wrap = el("div", {class: "spled"}, foldHead(id, "Einzahlungen", a.deposits.length, function () { return sum(a.deposits); }));
+  if (!ui.collapsed[id]) {
+    if (!a.deposits.length) wrap.append(el("p", {class: "hint", text: "Noch keine Einzahlungen."}));
+    else {
+      wrap.append(el("div", {class: "lr lhead"}, el("span", {text: "Datum"}), el("span", {class: "num", text: "Betrag"}),
+        el("span", {class: "num", text: "Stand"}), el("span")));
+      a.deposits.map(function (d, idx) {
+        var running = el("output", {class: "num"});
+        updaters.push(function () {
+          var v = (a.start || 0) + sum(a.deposits.slice(0, idx + 1));
+          running.textContent = nf.format(v / 100);
+          running.classList.toggle("neg", v < 0);
+        });
+        return el("div", {class: "lr"}, dateCell(d),
+          moneyInput(function () { return d.amount; }, function (v) { d.amount = v; }, "Betrag der Einzahlung"), running,
+          el("button", {type: "button", class: "del", text: "✕", "aria-label": "Einzahlung löschen", onclick: function () {
+            ask("Einzahlung über " + euro(d.amount || 0) + " löschen?", "Löschen", function () {
+              a.deposits.splice(a.deposits.indexOf(d), 1); save(); render();
+            });
+          }}));
+      }).reverse().forEach(function (r) { wrap.append(r); });
+    }
+  }
+  card.append(wrap);
+  return card;
 }
 /* Kurzes Datum; darüber liegt unsichtbar das echte Datumsfeld, ein Tipp öffnet den Kalender */
 function dateCell(e) {
@@ -700,7 +830,7 @@ function restore() {
     var s = null;
     try { s = JSON.parse(area.value.trim()); } catch (e) {}
     if (!validState(s)) { area.value = ""; area.placeholder = "Das ist keine gültige Sicherung."; return; }
-    state = s; locked = false; draft = {frei: {}, essen: {}, tank: {}};
+    state = s; ensureSparen(); locked = false; draft = {frei: {}, essen: {}, tank: {}};
     document.getElementById("warn").hidden = true;
     d.close(); bereinigeKonsum(); save(); render();
   });
@@ -712,20 +842,28 @@ function render() {
   var app = document.getElementById("app");
   updaters = [];
   app.replaceChildren();
-  if (tab === "budget") renderBudget(app); else renderBook(app, tab);
+  if (tab === "budget") renderBudget(app); else if (tab === "sparen") renderSparen(app); else renderBook(app, tab);
   document.getElementById("title").value = state.title;
-  [].forEach.call(document.querySelectorAll("nav button"), function (b) {
+  [].forEach.call(document.querySelectorAll("#menu button"), function (b) {
     b.setAttribute("aria-selected", String(b.dataset.tab === tab));
   });
   refresh();
   scrollTo(0, y);
 }
 
-[["budget", "Budget"], ["frei", BOOKS.frei.tab], ["essen", BOOKS.essen.tab], ["tank", BOOKS.tank.tab]].forEach(function (t) {
-  document.getElementById("tabs").append(el("button", {type: "button", role: "tab", "data-tab": t[0], onclick: function () {
-    tab = t[0]; render(); scrollTo(0, 0);
+function setMenu(open) {
+  document.getElementById("menu").hidden = !open;
+  document.getElementById("menubtn").setAttribute("aria-expanded", String(open));
+}
+document.getElementById("menubtn").append(el("span", {text: "☰"}), el("span", {id: "menulabel"}), el("small", {id: "menuamt"}));
+document.getElementById("menubtn").addEventListener("click", function () { setMenu(document.getElementById("menu").hidden); });
+TABS.forEach(function (t) {
+  document.getElementById("menu").append(el("button", {type: "button", role: "menuitem", "data-tab": t[0], onclick: function () {
+    tab = t[0]; setMenu(false); render(); scrollTo(0, 0);
   }}, el("span", {text: t[1]}), t[0] === "budget" ? null : el("small", {class: "tabamt"})));
 });
+document.addEventListener("click", function (e) { if (!e.target.closest("nav")) setMenu(false); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
 document.getElementById("title").addEventListener("input", function (e) { state.title = e.target.value; save(); });
 /* Zeilenhöhe der Namen nach Drehen neu berechnen */
 addEventListener("resize", function () {
@@ -734,7 +872,7 @@ addEventListener("resize", function () {
 /* App bleibt oft im Speicher: Datum beim Zurückkehren auf heute setzen */
 document.addEventListener("visibilitychange", function () {
   var d = document.getElementById("newdate");
-  if (d && !document.hidden && !draft[tab].date) d.value = today();
+  if (d && !document.hidden && draft[tab] && !draft[tab].date) d.value = today();
   if (!document.hidden) refresh(); /* Erledigt-Markierung nach Tageswechsel aktualisieren */
 });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
