@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zucker-Tracker</title>
+<meta name="claude:search" content="Zucker-Tracker ist eine Handy-App, in der man jeden Tag eintippt, wie viel Zucker man gegessen oder getrunken hat. Ein Zuckerglas mit Gesicht füllt sich, markiert die WHO-Grenzen von 5 und 10 Prozent der Energie und läuft über, wenn man sie überschreitet. Außerdem trägt man Energie und Laune über den Tag ein und sieht sie als Kurve neben dem Zucker. Dazu gibt es Schnellauswahl für Getränke und Süßes, eine Wochenübersicht und eine Serie von Tagen unter dem Limit. Verwandt mit Ernährungstagebuch und Kalorienzähler.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zucker">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEiElEQVR4Xu3csW3bQBjF8XOQIiMEcKMZskUaT2B3GcMGAniNdN5ATbbIDG4MZIR0DhACBEOJ5D3xKL777v9rQ0m8u8fHk6zo5vH+PQHnfGBaMIVwgHBAR3OA5oCO5gDNAR3NAZoDOpoDNAd0NAdoDuhoDtAc0NEcoDmgozlAc0BHc4DmgI7mAM0BHc0BmgM6mgM0B3Q0B2gO6GgO0BzQ0RygOaCjOUBzQEdzgOaAjuYAzQHdR/0h+3h+2ed1N/L0sNETl3Tj/yO1wWIxZB4R9z1H4GSk5D4663DETkbHeYy+4XCetbJsR+obDuzONBy2F9NGPMdrGg44IByYRDhAOKCjOUBzQEdzgOaAzrQ5zP9cWZzneE3DAQe+4fC8mLZgO1LfcKTkO2sF2SYjJe9whM+HczJS8v6aoOffKouzjYjvbaWRZDh/GczxC8btxGLErULsmqPZZBhWiF044MMrHC3XRsdqBozCYTUvO/KZB6NwwI1LOHwuFwcms+ESDhiq5n/ZSw63d9LxRby+HYs8jw+LD8EKtugusRgqGJHdPxMLdVvZPRkpWZxDKXFuK6NkFLyCcwxf/XB7d+VX30iQ5hiuzevb8fprM3pRhw5bL0I4RslYPykXG4YyQD4ihKN3/cI45XAOpVQfDucL1PncclQfDqva6IQpjzjvVvL1F3TmKqrHhxGnOTKN3nMuPko9PpK2wnG6CZjfFqjHB9NWOCAhHJjUVjhOd6Dze1L1+GDaCsfofeZ8Mk7fl+YcH0mLb2XVNVaPD6O55kA+wgE2pNA12hzzn32dUo+PocVwdCudv97q8WG0GI5eTj5yjokqTjjyV3H0fa2pBx5u//un/De0+WdirvrPOV7fjhcsxuhRi8+Qn4yhyx7lI05zSNuI7qPSnMXLPEy6VdUiQjjWfK13Zu3VWIzSmZM8c9XfVjrD20R3j5DWRjr4rH3/18xGgoRjlA/1FlPW+qiZiHBb6TmsisM5lFJfc3z++X1u8D++pJQ+fftVaoLy/fn30vOn9/vr7MmbqSkcC7EY6NbJUDeEWiJSRzjyY1GFWiJSwZ4jWDJ6/uNyD4f/DK5hPjrrcJjPXRHOY7QOB/blGw7nS6os25H6hgO7Mw2H7cW0Ec/xmoYDDggHJhEOEA7oaA7QHNDRHKA5oKM5QHNAR3OA5oCO5gDNAR3NAZoDOpoDNAd0NAdoDuhoDtAc0NEcoDmgozlAc0Bn2hy1/DBSKZ7jNQ0HHFiE4+nhzFR4XkxbODvSs3NyZRbhgCfrcLRQHs5jdAnHVIs6z916U6NzuKekZBOOGVHz4T+um8f79/VXQCnPL3PP5PnzNxeYj4VJbaRkFo6UFvKx+OPi5hbbwicZKVXy89ZDi/OLUlw2pD2rS+fK3MbutecYmt9/BOMWi45dczRYIZ7JcNyQngpcIbax6PjeVgKnxDwTvZrCgSvz3XNgd4QDkwgHCAd0NAdoDuhoDtAc0NEcoDmgozlAc0BHc4DmgI7mAM0BHc0BmgM6mgM0B3Q0B2gO6GgO0BzQ0RygOaCjOUBzQPcXpj0Zt0QsARoAAAAASUVORK5CYII=">
+<meta name="theme-color" content="#F3F0FF">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one phone column, a jar mascot as the hero, candy colors for the three WHO zones. */
+:root{
+  --bg:#F3F0FF; --card:#FFFFFF; --ink:#1F1A4D; --muted:#6B6591; --line:#E4DFFA;
+  --ok:#17B67F; --warn:#F5A524; --over:#EE3D5A; --accent:#7C5CFF;
+  --ok-soft:#DDF7EC; --warn-soft:#FFF0D2; --over-soft:#FFE0E6; --accent-soft:#ECE7FF;
+  --display:"Fredoka","Trebuchet MS",system-ui,sans-serif; --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14112B; --card:#1F1A42; --ink:#F2EFFF; --muted:#A9A3D1; --line:#332E63;
+  --ok:#2BD29A; --warn:#FFB93D; --over:#FF5E78; --accent:#9B82FF;
+  --ok-soft:#10382F; --warn-soft:#3F3217; --over-soft:#44182A; --accent-soft:#2C2563; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#14112B; --card:#1F1A42; --ink:#F2EFFF; --muted:#A9A3D1; --line:#332E63;
+  --ok:#2BD29A; --warn:#FFB93D; --over:#FF5E78; --accent:#9B82FF;
+  --ok-soft:#10382F; --warn-soft:#3F3217; --over-soft:#44182A; --accent-soft:#2C2563; color-scheme:dark;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.4}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" data-tab="z">
+
+<style>
+#app{max-width:480px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:.2px;margin:0}
+.brand span{color:var(--accent)}
+.iconbtn{width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:20px;line-height:1}
+.iconbtn:disabled{opacity:.35;cursor:default}
+.datenav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.datelabel{font-family:var(--display);font-weight:600;font-size:19px;text-align:center;flex:1}
+.datelabel small{display:block;font-family:var(--body);font-weight:700;font-size:13px;color:var(--muted)}
+</style>
+<header class="top">
+  <h1 class="brand">Zucker<span>-Tracker</span></h1>
+  <button class="iconbtn" id="btnSettings" aria-label="Einstellungen">⚙️</button>
+</header>
+<nav class="datenav" aria-label="Tag wählen">
+  <button class="iconbtn" id="prevDay" aria-label="Vorheriger Tag">‹</button>
+  <div class="datelabel" id="dateLabel"></div>
+  <button class="iconbtn" id="nextDay" aria-label="Nächster Tag">›</button>
+</nav>
+
+<style>
+#app[data-tab="m"] [data-tab="z"],#app[data-tab="z"] [data-tab="m"]{display:none}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:4px 0 6px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tab{height:48px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-family:var(--display);font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff;border-bottom:4px solid rgba(0,0,0,.25)}
+</style>
+<div class="tabs" role="tablist" aria-label="Bereich wählen">
+  <button class="tab" role="tab" id="tabZ" data-go="z" aria-selected="true">🍬 Zucker</button>
+  <button class="tab" role="tab" id="tabM" data-go="m" aria-selected="false">📈 Stimmung</button>
+</div>
+
+<style>
+.hero{background:var(--card);border-radius:28px;padding:14px 14px 18px;border:2px solid var(--line);display:flex;flex-direction:column;gap:6px;transition:background .4s,border-color .4s}
+.hero.z-ok{border-color:var(--ok)} .hero.z-warn{border-color:var(--warn)} .hero.z-over{border-color:var(--over);background:var(--over-soft)}
+.stage{position:relative;width:100%;max-width:360px;margin:0 auto}
+.stage svg{display:block;width:100%;height:auto;overflow:visible}
+.glass{fill:color-mix(in srgb,var(--card) 70%,var(--accent-soft));stroke:var(--ink);stroke-width:4}
+.rim,.lid{fill:var(--accent);stroke:var(--ink);stroke-width:4}
+.sugar{transform-box:fill-box;transform-origin:50% 100%;transition:transform .9s cubic-bezier(.3,1.4,.5,1),fill .4s}
+.z-ok .sugar{fill:var(--ok)} .z-warn .sugar{fill:var(--warn)} .z-over .sugar{fill:var(--over)}
+.grain{fill:#fff;opacity:.45}
+.mark{stroke-width:3;stroke-dasharray:7 6;stroke-linecap:round}
+.mark.m5{stroke:var(--ink)} .mark.m10{stroke:var(--ink)}
+.mlabel{font-family:var(--body);font-weight:800;font-size:12px;fill:var(--ink)}
+.mlabel .s{font-weight:700;fill:var(--muted);font-size:11px}
+.sticker{fill:#fff;stroke:var(--ink);stroke-width:3}
+.face{fill:none;stroke:#1F1A4D;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.face .dot{fill:#1F1A4D;stroke:none} .face .cheek{fill:#FF8FB0;stroke:none;opacity:.8}
+.f-ok,.f-warn,.f-over{display:none}
+.z-ok .f-ok,.z-warn .f-warn,.z-over .f-over{display:block}
+.table{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.spill{fill:#fff;stroke:#1F1A4D;stroke-width:2.5}
+.cube{position:absolute;top:2px;width:20px;height:20px;border-radius:5px;background:#fff;border:3px solid #1F1A4D;pointer-events:none;opacity:0;animation:drop .6s cubic-bezier(.55,0,.9,.6) forwards}
+@keyframes drop{0%{transform:translateY(-8px) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(150px) rotate(240deg);opacity:0}}
+.shake{animation:shake .5s}
+@keyframes shake{20%{transform:translateX(-7px) rotate(-1.5deg)}40%{transform:translateX(7px) rotate(1.5deg)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.status{text-align:center;display:flex;flex-direction:column;gap:2px}
+.status h2{margin:0;font-family:var(--display);font-weight:700;font-size:23px;text-wrap:balance}
+.z-ok .status h2{color:var(--ok)} .z-warn .status h2{color:var(--warn)} .z-over .status h2{color:var(--over)}
+.status p{margin:0;color:var(--muted);font-weight:700;font-size:15px;text-wrap:balance}
+</style>
+<section class="hero z-ok" id="hero" data-tab="z" aria-live="polite">
+  <div class="stage" id="stage">
+    <svg id="jar" viewBox="0 0 340 330" role="img" aria-label="Zuckerglas mit WHO-Grenzen">
+      <defs>
+        <clipPath id="inside"><rect x="44" y="92" width="152" height="202" rx="10"/></clipPath>
+        <pattern id="grains" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1.6" class="grain"/><circle cx="10" cy="10" r="1.3" class="grain"/><circle cx="11" cy="2" r="1" class="grain"/></pattern>
+      </defs>
+      <path class="glass" d="M40 90 L40 282 Q40 298 56 298 L184 298 Q200 298 200 282 L200 90 Z"/>
+      <g clip-path="url(#inside)">
+        <rect class="sugar" id="sugar" x="44" y="92" width="152" height="202"/>
+        <rect x="44" y="92" width="152" height="202" fill="url(#grains)" opacity=".9" id="sugarTex" style="display:none"/>
+      </g>
+      <line class="mark m5" id="m5" x1="30" x2="204" y1="225" y2="225"/>
+      <line class="mark m10" id="m10" x1="30" x2="204" y1="159" y2="159"/>
+      <text class="mlabel" id="l5" x="212" y="222"><tspan x="212" dy="0">WHO-Ziel</tspan><tspan class="s" x="212" dy="13" id="l5s">25 g · 5 %</tspan></text>
+      <text class="mlabel" id="l10" x="212" y="156"><tspan x="212" dy="0">WHO-Maximum</tspan><tspan class="s" x="212" dy="13" id="l10s">50 g · 10 %</tspan></text>
+      <rect class="rim" x="46" y="82" width="148" height="12" rx="5"/>
+      <rect class="lid" x="54" y="60" width="132" height="26" rx="8"/>
+      <rect class="sticker" x="76" y="168" width="88" height="62" rx="16"/>
+      <g class="face f-ok"><path d="M90 190 q7 -9 14 0"/><path d="M136 190 q7 -9 14 0"/><path d="M104 206 q16 14 32 0"/><circle class="cheek" cx="90" cy="204" r="5"/><circle class="cheek" cx="150" cy="204" r="5"/></g>
+      <g class="face f-warn"><circle class="dot" cx="97" cy="191" r="4.5"/><circle class="dot" cx="143" cy="191" r="4.5"/><path d="M104 211 q16 -7 32 0"/></g>
+      <g class="face f-over"><path d="M91 185 l12 12 M103 185 l-12 12"/><path d="M137 185 l12 12 M149 185 l-12 12"/><path d="M106 217 q7 -10 14 0 q7 10 14 0"/><path d="M160 172 q5 8 0 12 q-5 -4 0 -12" fill="#7CC8FF" stroke="#1F1A4D" stroke-width="2.5"/></g>
+      <line class="table" x1="14" x2="326" y1="302" y2="302"/>
+      <g id="spills"></g>
+    </svg>
+  </div>
+  <div class="status"><h2 id="statusTitle"></h2><p id="statusText"></p></div>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile b{font-family:var(--display);font-weight:700;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-size:12px;font-weight:800;color:var(--muted);text-wrap:balance}
+.tile.z-ok b{color:var(--ok)} .tile.z-warn b{color:var(--warn)} .tile.z-over b{color:var(--over)}
+.streak{display:flex;align-items:center;gap:12px;background:var(--accent-soft);border-radius:18px;padding:12px 14px}
+.streak .flame{font-size:30px;line-height:1}
+.streak b{font-family:var(--display);font-size:21px;font-weight:700}
+.streak small{display:block;color:var(--muted);font-weight:700;font-size:13px}
+</style>
+<section class="tiles" aria-label="Kennzahlen" data-tab="z">
+  <div class="tile" id="tGram"><b id="vGram">0</b><span id="sGram">g Zucker</span></div>
+  <div class="tile" id="tPct"><b id="vPct">0 %</b><span>der Tagesenergie</span></div>
+  <div class="tile"><b id="vCube">0</b><span>Zuckerwürfel (je 3 g)</span></div>
+</section>
+<section class="streak" id="streak" data-tab="z"></section>
+
+<style>
+.sec{display:flex;flex-direction:column;gap:10px}
+.sec h3{margin:0;font-family:var(--display);font-weight:600;font-size:20px}
+.sec .hint{margin:-4px 0 0;color:var(--muted);font-size:13px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.item{position:relative;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:10px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;transition:transform .12s}
+.item:active{transform:translateY(3px);border-bottom-width:2px;margin-bottom:3px}
+.item .ic{font-size:30px;line-height:1.15}
+.item .nm{font-weight:800;font-size:13px;text-align:center;line-height:1.15}
+.item .sub{font-weight:700;font-size:12px;color:var(--muted)}
+.item .badge{position:absolute;top:-7px;right:-4px;min-width:24px;height:24px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;padding:0 6px}
+.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.08) rotate(-2deg)}}
+.custom{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.custom .row{display:flex;gap:8px}
+.field{flex:1;min-width:0;height:46px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:0 12px}
+.field.g{flex:0 0 96px;text-align:right}
+.btn{height:46px;border-radius:14px;border:0;background:var(--accent);color:#fff;font-weight:800;padding:0 16px;border-bottom:4px solid rgba(0,0,0,.25)}
+.btn.ghost{background:var(--accent-soft);color:var(--ink);border-bottom:4px solid var(--line)}
+.btn.danger{background:var(--over)}
+.btn:active{transform:translateY(2px)}
+.steps{display:flex;gap:8px}
+.steps .btn{flex:1;padding:0 6px;white-space:nowrap}.steps #cAdd{flex:1.7}
+</style>
+<section class="sec" aria-label="Schnell eintragen" data-tab="z">
+  <h3>Was war es?</h3>
+  <p class="hint">Antippen trägt den Richtwert ein. Packungsangaben sind genauer.</p>
+  <div class="grid" id="grid"></div>
+</section>
+<section class="custom" aria-label="Eigener Eintrag" data-tab="z">
+  <h3 style="margin:0;font-family:var(--display);font-weight:600;font-size:18px">Eigener Eintrag</h3>
+  <div class="row">
+    <input class="field" id="cName" type="text" maxlength="40" placeholder="Name (optional)" aria-label="Name">
+    <input class="field g" id="cGram" type="number" inputmode="decimal" min="0" max="500" step="0.5" placeholder="Gramm" aria-label="Gramm Zucker">
+  </div>
+  <div class="steps">
+    <button class="btn ghost" data-step="5">+5 g</button>
+    <button class="btn ghost" data-step="10">+10 g</button>
+    <button class="btn ghost" data-step="20">+20 g</button>
+    <button class="btn" id="cAdd">Eintragen</button>
+  </div>
+</section>
+
+<style>
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.entry{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 8px 8px 12px}
+.entry .ic{font-size:24px}
+.entry .tx{flex:1;min-width:0}
+.entry .tx b{display:block;font-weight:800;overflow-wrap:anywhere}
+.entry .tx small{color:var(--muted);font-weight:700}
+.entry .gv{font-family:var(--display);font-weight:600;font-size:18px;font-variant-numeric:tabular-nums}
+.entry .del{width:40px;height:40px;border-radius:12px;border:0;background:var(--accent-soft);font-size:18px}
+.empty{color:var(--muted);font-weight:700;text-align:center;padding:14px;border:2px dashed var(--line);border-radius:16px}
+</style>
+<section class="sec" aria-label="Einträge des Tages" data-tab="z">
+  <h3 id="listTitle">Einträge</h3>
+  <ul class="list" id="list"></ul>
+</section>
+
+<style>
+.mood{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 10px 12px;display:flex;flex-direction:column;gap:10px}
+.mood svg{display:block;width:100%;height:auto}
+.scalelbl{font-weight:800;font-size:14px;margin:2px 4px 0;display:flex;justify-content:space-between;align-items:baseline}
+.scalelbl small{color:var(--muted);font-weight:700;font-size:12px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.sbtn{background:var(--bg);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:0;min-width:0}
+.sbtn:active{transform:translateY(2px)}
+.sbtn .e{font-size:26px;line-height:1.2}.sbtn .l{font-size:11px;font-weight:800;color:var(--muted)}
+.timerow{display:flex;align-items:center;gap:10px;margin:0 4px}
+.timerow label{font-weight:800;font-size:14px}
+.timerow .field{flex:0 0 150px;height:42px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 4px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--accent-soft);border-radius:999px;padding:3px 4px 3px 10px;font-weight:800;font-size:12px}
+.chip button{border:0;background:transparent;width:24px;height:24px;font-size:13px;border-radius:12px}
+.mleg{display:flex;gap:12px;flex-wrap:wrap;margin:0 4px;font-size:12px;font-weight:800;color:var(--muted)}
+.mleg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:3px}
+.mnote{color:var(--muted);font-weight:700;font-size:13px;margin:0 4px;text-wrap:balance}
+</style>
+<section class="sec" aria-label="Tagesverlauf" data-tab="m">
+  <h3>Tagesverlauf</h3>
+  <p class="hint">Tippe mehrmals am Tag an, wie du dich fühlst. Daraus entsteht die Kurve.</p>
+  <div class="mood">
+    <div id="moodChart"></div>
+    <div class="mleg"><span><i style="background:var(--accent)"></i>Energie</span><span><i style="background:#FF4F8B"></i>Laune</span><span><i style="background:var(--warn);height:10px;width:8px;vertical-align:-1px"></i>Zucker</span></div>
+    <p class="mnote" id="moodNote"></p>
+    <div class="timerow"><label for="mTime">Uhrzeit</label><input class="field" id="mTime" type="time" aria-label="Uhrzeit des Eintrags"></div>
+    <div><div class="scalelbl">Energie <small>müde bis energiegeladen</small></div><div class="scale" id="scaleE"></div></div>
+    <div><div class="scalelbl">Laune <small>mies bis top</small></div><div class="scale" id="scaleL"></div></div>
+    <div class="chips" id="moodChips"></div>
+  </div>
+</section>
+
+<style>
+.week{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 10px 10px}
+.week svg{display:block;width:100%;height:auto}
+.week .bar{cursor:pointer}
+.wl{font-family:var(--body);font-weight:800;font-size:11px;fill:var(--muted)}
+.wv{font-family:var(--body);font-weight:800;font-size:11px;fill:var(--ink);font-variant-numeric:tabular-nums}
+.wsum{margin:6px 4px 0;color:var(--muted);font-weight:700;font-size:13px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin:4px 4px 0;font-size:12px;font-weight:800;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+</style>
+<section class="sec" aria-label="Woche" data-tab="z">
+  <h3>Die letzten 7 Tage</h3>
+  <div class="week">
+    <div id="weekChart"></div>
+    <div class="legend"><span><i style="background:var(--ok)"></i>unter 5 %</span><span><i style="background:var(--warn)"></i>5 bis 10 %</span><span><i style="background:var(--over)"></i>über 10 %</span></div>
+    <p class="wsum" id="weekSum"></p>
+  </div>
+</section>
+
+<style>
+.info{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:4px 14px}
+.info summary{cursor:pointer;font-weight:800;padding:12px 0;font-family:var(--display);font-size:17px}
+.info p{margin:0 0 12px;color:var(--muted);font-weight:700;font-size:14px}
+.info a{color:var(--accent)}
+</style>
+<details class="info" data-tab="z">
+  <summary>Was empfiehlt die WHO?</summary>
+  <p>Die WHO rät Erwachsenen und Kindern, freie Zucker auf weniger als 10 % der Gesamtenergie zu begrenzen. Unter 5 % bringt zusätzlichen gesundheitlichen Nutzen, das sind etwa 25 g (6 Teelöffel) bei einem Bedarf von 2000 kcal.</p>
+  <p>Gemeint sind zugesetzte Zucker sowie Zucker in Honig, Sirup, Fruchtsäften und Fruchtsaftkonzentraten. Zucker in frischem Obst, Gemüse und Milch zählt nicht dazu.</p>
+  <p>Die Gramm-Grenzen hier rechnen mit 1 g Zucker = 4 kcal und deinem Energiebedarf aus den Einstellungen. Die Richtwerte der Schnellauswahl sind grobe Durchschnitte. Das ist keine medizinische Beratung.</p>
+  <p><a href="https://www.who.int/news/item/04-03-2015-who-calls-on-countries-to-reduce-sugars-intake-among-adults-and-children" target="_blank" rel="noopener">Quelle: WHO, 4. März 2015</a></p>
+</details>
+
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(20,17,43,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.open{display:flex}
+.panel{width:100%;max-width:480px;max-height:90%;overflow:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:18px 16px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.panel h2{margin:0;font-family:var(--display);font-size:22px}
+.panel label{font-weight:800;font-size:14px;display:block;margin-bottom:4px}
+.panel p{margin:0;color:var(--muted);font-weight:700;font-size:13px}
+.panel textarea{width:100%;min-height:90px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px;font:16px/1.3 ui-monospace,monospace}
+.panel .row{display:flex;gap:8px;flex-wrap:wrap}
+.panel .row .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,calc(100% + 80px));opacity:0;visibility:hidden;max-width:min(440px,calc(100% - 32px));width:max-content;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 16px;font-weight:800;display:flex;gap:14px;align-items:center;transition:transform .3s,opacity .3s,visibility .3s;z-index:30}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+.toast button{border:0;background:transparent;color:var(--warn);font-weight:800;padding:4px}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="panel">
+    <h2 id="setTitle">Einstellungen</h2>
+    <div>
+      <label for="kcal">Täglicher Energiebedarf (kcal)</label>
+      <input class="field" style="width:100%" id="kcal" type="number" inputmode="numeric" min="1000" max="5000" step="50">
+      <p id="kcalInfo" style="margin-top:6px"></p>
+    </div>
+    <div>
+      <label for="dataBox">Daten sichern oder übertragen</label>
+      <textarea id="dataBox" spellcheck="false" aria-label="Daten als Text"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn ghost" id="bExport">Daten anzeigen</button>
+        <button class="btn ghost" id="bCopy">Kopieren</button>
+        <button class="btn ghost" id="bImport">Einfügen & laden</button>
+      </div>
+      <p id="dataMsg" style="margin-top:6px"></p>
+    </div>
+    <div class="row">
+      <button class="btn danger" id="bWipe">Alle Daten löschen</button>
+      <button class="btn" id="bClose">Fertig</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo" hidden>Rückgängig</button></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='zucker-tracker-v1';
+var ITEMS=[
+ {id:'cola',ic:'🥤',nm:'Cola',sub:'0,33 l',g:35},
+ {id:'limo',ic:'🍋',nm:'Limonade',sub:'0,33 l',g:30},
+ {id:'saft',ic:'🧃',nm:'Apfelsaft',sub:'0,2 l',g:21},
+ {id:'energy',ic:'⚡',nm:'Energy Drink',sub:'0,25 l',g:27},
+ {id:'riegel',ic:'🍫',nm:'Schokoriegel',sub:'1 Riegel',g:25},
+ {id:'schoko',ic:'🟫',nm:'Schokolade',sub:'3 Rippen',g:14},
+ {id:'gummi',ic:'🧸',nm:'Fruchtgummi',sub:'30 g',g:14},
+ {id:'eis',ic:'🍦',nm:'Eis',sub:'1 Kugel',g:12},
+ {id:'kuchen',ic:'🍰',nm:'Kuchen',sub:'1 Stück',g:25},
+ {id:'creme',ic:'🥜',nm:'Nuss-Nougat-Creme',sub:'1 EL',g:8},
+ {id:'tl',ic:'🥄',nm:'Zucker',sub:'1 Teelöffel',g:4},
+ {id:'wuerfel',ic:'🧊',nm:'Zuckerwürfel',sub:'1 Stück',g:3}
+];
+var SPILLS=[[22,-14],[8,10],[214,16],[232,-8],[252,22],[270,-16],[290,8],[308,-6],[26,26],[240,2],[282,20],[200,-20]];
+var state={kcal:2000,entries:[],moods:[]};
+var SC={e:[['😴','Platt'],['🥱','Müde'],['🙂','Okay'],['😄','Fit'],['⚡','Voll da']],l:[['😞','Mies'],['😕','Mau'],['😐','Ok'],['🙂','Gut'],['🤩','Top']]};
+try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.entries)){state.kcal=(+s.kcal>=1000&&+s.kcal<=5000)?+s.kcal:2000;state.entries=s.entries.filter(valid);state.moods=Array.isArray(s.moods)?s.moods.filter(validM):[];}}catch(e){}
+function validM(m){return m&&typeof m.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(m.date)&&(m.k==='e'||m.k==='l')&&[1,2,3,4,5].indexOf(m.v)>=0&&typeof m.m==='number'&&m.m>=0&&m.m<1440;}
+function minOf(e){if(typeof e.m==='number')return e.m;if(e.t){var d=new Date(e.t);if(iso(d)===e.date)return d.getHours()*60+d.getMinutes();}return null;}
+function hhmm(m){return pad(Math.floor(m/60))+':'+pad(m%60);}
+function valid(e){return e&&typeof e.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&typeof e.g==='number'&&isFinite(e.g)&&e.g>0&&e.g<=500;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+var $=function(id){return document.getElementById(id);};
+var pad=function(n){return String(n).padStart(2,'0');};
+var iso=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+var parse=function(s){var p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]);};
+var addDays=function(s,n){var d=parse(s);d.setDate(d.getDate()+n);return iso(d);};
+var today=function(){return iso(new Date());};
+var view=today();
+function fmt(n){return (Math.round(n*10)/10).toString().replace('.',',');}
+function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+function limits(){return {l5:Math.round(state.kcal*0.05/4),l10:Math.round(state.kcal*0.10/4),e5:state.kcal*0.05/4,e10:state.kcal*0.10/4};}
+function total(date){var t=0;state.entries.forEach(function(e){if(e.date===date)t+=+e.g;});return Math.round(t*10)/10;}
+function zone(g,L){return g>L.e10?'over':(g<L.e5?'ok':'warn');}
+function has(date){return state.entries.some(function(e){return e.date===date;});}
+
+function render(){
+  var L=limits(),g=total(view),z=zone(g,L),isToday=view===today();
+  // date nav
+  var d=parse(view),wd=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][d.getDay()];
+  var ds=pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear();
+  var rel=isToday?'Heute':(view===addDays(today(),-1)?'Gestern':wd);
+  $('dateLabel').innerHTML=esc(rel)+'<small>'+(isToday||rel===wd?ds:wd+', '+ds)+'</small>';
+  $('nextDay').disabled=isToday;
+  // jar
+  var hero=$('hero');hero.className='hero z-'+z;
+  var M=L.e10*1.5,IB=294,IH=202;
+  var yOf=function(x){return IB-IH*Math.min(x/M,1);};
+  $('sugar').style.transform='scaleY('+Math.max(Math.min(g/M,1),0.0001)+')';
+  $('sugarTex').style.display='none';
+  $('m5').setAttribute('y1',yOf(L.e5));$('m5').setAttribute('y2',yOf(L.e5));
+  $('m10').setAttribute('y1',yOf(L.e10));$('m10').setAttribute('y2',yOf(L.e10));
+  setLabel('l5',yOf(L.e5)-3);setLabel('l10',yOf(L.e10)-3);
+  $('l5s').textContent=L.l5+' g · 5 %';$('l10s').textContent=L.l10+' g · 10 %';
+  var n=z==='over'?Math.min(SPILLS.length,Math.max(1,Math.floor((g-L.e10)/3))):0,sp='';
+  for(var i=0;i<n;i++){sp+='<rect class="spill" x="'+SPILLS[i][0]+'" y="286" width="15" height="15" rx="3" transform="rotate('+SPILLS[i][1]+' '+(SPILLS[i][0]+7)+' 293)"/>';}
+  $('spills').innerHTML=sp;
+  // status
+  var t,p;
+  if(g===0){t='Noch kein Zucker';p='Trag ein, was du heute naschst. Das Ziel liegt bei unter '+L.l5+' g.';}
+  else if(z==='ok'){t='Schön im grünen Bereich';p='Noch '+fmt(L.e5-g)+' g bis zum WHO-Ziel von '+L.l5+' g.';}
+  else if(z==='warn'){t='Zwischen Ziel und Maximum';p='Das Ziel ('+L.l5+' g) ist erreicht. Bis zum WHO-Maximum bleiben '+fmt(L.e10-g)+' g.';}
+  else{t='Glas läuft über!';p=fmt(g-L.e10)+' g über dem WHO-Maximum von '+L.l10+' g (+'+fmt((g-L.e10)/L.e10*100)+' %).';}
+  $('statusTitle').textContent=t;$('statusText').textContent=p;
+  // tiles
+  $('vGram').textContent=fmt(g);$('sGram').textContent='g Zucker (Max. '+L.l10+' g)';
+  $('tGram').className='tile z-'+z;
+  var pct=Math.floor(g*4/state.kcal*1000)/10;$('vPct').textContent=fmt(pct)+' %';$('tPct').className='tile z-'+z;
+  $('vCube').textContent=fmt(g/3);
+  // streak
+  var sk=streak(L),cnt7=0,i2;
+  for(i2=0;i2<7;i2++){var dd=addDays(today(),-i2);if(has(dd)&&total(dd)<L.e5)cnt7++;}
+  $('streak').innerHTML='<span class="flame">'+(sk>0?'🔥':'🌱')+'</span><div><b>'+sk+(sk===1?' Tag':' Tage')+' in Folge nicht über dem WHO-Maximum</b><small>'+cnt7+' von 7 Tagen sogar unter dem Ziel von '+L.l5+' g (nur eingetragene Tage)</small></div>';
+  // grid
+  var counts={};state.entries.forEach(function(e){if(e.date===view&&e.item)counts[e.item]=(counts[e.item]||0)+1;});
+  $('grid').innerHTML=ITEMS.map(function(it){var c=counts[it.id];return '<button class="item" data-id="'+it.id+'"><span class="ic">'+it.ic+'</span><span class="nm">'+esc(it.nm)+'</span><span class="sub">'+esc(it.sub)+' · '+it.g+' g</span>'+(c?'<span class="badge">'+c+'</span>':'')+'</button>';}).join('');
+  // list
+  var es=state.entries.filter(function(e){return e.date===view;}).sort(function(a,b){return (b.t||0)-(a.t||0);});
+  $('listTitle').textContent=isToday?'Heute eingetragen':'Eingetragen am '+ds;
+  $('list').innerHTML=es.length?es.map(function(e){var tm=e.t?new Date(e.t):null;return '<li class="entry"><span class="ic">'+esc(String(e.ic||'🍬').slice(0,4))+'</span><div class="tx"><b>'+esc(e.name||'Zucker')+'</b>'+(tm&&isToday?'<small>'+pad(tm.getHours())+':'+pad(tm.getMinutes())+' Uhr</small>':'')+'</div><span class="gv">'+fmt(e.g)+' g</span><button class="del" data-del="'+esc(String(e.id))+'" aria-label="Eintrag löschen">✕</button></li>';}).join(''):'<li class="empty">Noch nichts eingetragen. Tippe oben auf etwas Süßes.</li>';
+  renderWeek(L);renderMood();
+}
+function setLabel(id,y){var t=$(id);t.setAttribute('y',y-12);var s=t.querySelectorAll('tspan');s[0].setAttribute('x',212);s[1].setAttribute('x',212);}
+function streak(L){
+  var d=today(),c=0;
+  if(!has(d))d=addDays(d,-1);
+  while(has(d)&&total(d)<=L.e10){c++;d=addDays(d,-1);}
+  return c;
+}
+function renderWeek(L){
+  var days=[],i;for(i=6;i>=0;i--)days.push(addDays(view,-i));
+  var vals=days.map(total),mx=Math.max.apply(null,vals.concat([L.e10*1.5]))*1.08;
+  var W=340,top=16,bot=128,H=bot-top,x0=8,pw=284,slot=pw/7,bw=28;
+  var y=function(v){return bot-H*Math.min(v/mx,1);};
+  var s='<svg viewBox="0 0 '+W+' 160" role="img" aria-label="Zucker pro Tag, letzte 7 Tage">';
+  s+='<line x1="'+x0+'" x2="'+(x0+pw)+'" y1="'+bot+'" y2="'+bot+'" stroke="var(--line)" stroke-width="2"/>';
+  s+='<line x1="'+x0+'" x2="'+(x0+pw)+'" y1="'+y(L.e5)+'" y2="'+y(L.e5)+'" stroke="var(--ok)" stroke-width="2" stroke-dasharray="5 5"/>';
+  s+='<line x1="'+x0+'" x2="'+(x0+pw)+'" y1="'+y(L.e10)+'" y2="'+y(L.e10)+'" stroke="var(--over)" stroke-width="2" stroke-dasharray="5 5"/>';
+  s+='<text class="wl" x="'+(x0+pw+5)+'" y="'+(y(L.e5)+4)+'">'+L.l5+' g</text><text class="wl" x="'+(x0+pw+5)+'" y="'+(y(L.e10)+4)+'">'+L.l10+' g</text>';
+  var names=['So','Mo','Di','Mi','Do','Fr','Sa'],tracked=0,sum=0,under=0;
+  days.forEach(function(dt,k){
+    var v=vals[k],cx=x0+slot*k+slot/2,hh=bot-y(v),z=zone(v,L),sel=dt===view,tr=has(dt);
+    if(tr){tracked++;sum+=v;if(v<=L.e10)under++;}
+    var col=z==='over'?'var(--over)':z==='warn'?'var(--warn)':'var(--ok)';
+    s+='<g class="bar" data-date="'+dt+'">';
+    s+='<rect x="'+(cx-slot/2+1)+'" y="'+top+'" width="'+(slot-2)+'" height="'+(160-top-8)+'" fill="transparent"/>';
+    if(tr)s+='<rect x="'+(cx-bw/2)+'" y="'+(bot-Math.max(hh,4))+'" width="'+bw+'" height="'+Math.max(hh,4)+'" rx="8" fill="'+col+'"'+(sel?' stroke="var(--ink)" stroke-width="3"':'')+'/><text class="wv" text-anchor="middle" x="'+cx+'" y="'+(bot-Math.max(hh,4)-4)+'">'+fmt(v)+'</text>';
+    else s+='<circle cx="'+cx+'" cy="'+(bot-5)+'" r="3" fill="var(--line)"/>';
+    s+='<text class="wl" text-anchor="middle" x="'+cx+'" y="146" style="'+(sel?'fill:var(--ink)':'')+'">'+names[parse(dt).getDay()]+' '+parse(dt).getDate()+'.</text></g>';
+  });
+  s+='</svg>';
+  $('weekChart').innerHTML=s;
+  $('weekSum').textContent=tracked?('Ø '+fmt(sum/tracked)+' g an '+tracked+' eingetragenen Tagen, davon '+under+' nicht über dem WHO-Maximum.'):'In diesen 7 Tagen ist noch nichts eingetragen.';
+}
+
+// mood and energy over the day
+var mDirty=false;
+function nowMin(){var n=new Date();return n.getHours()*60+n.getMinutes();}
+function timeVal(){var v=$('mTime').value;if(/^\d{2}:\d{2}$/.test(v)){return (+v.slice(0,2))*60+(+v.slice(3));}return view===today()?nowMin():720;}
+function smooth(pts){
+  if(pts.length<2)return '';
+  var d='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+  for(var i=0;i<pts.length-1;i++){
+    var p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2,t=0.18;
+    var c1x=p1[0]+(p2[0]-p0[0])*t,c1y=p1[1]+(p2[1]-p0[1])*t,c2x=p2[0]-(p3[0]-p1[0])*t,c2y=p2[1]-(p3[1]-p1[1])*t;
+    c1y=Math.max(12,Math.min(140,c1y));c2y=Math.max(12,Math.min(140,c2y));
+    d+=' C'+c1x.toFixed(1)+' '+c1y.toFixed(1)+' '+c2x.toFixed(1)+' '+c2y.toFixed(1)+' '+p2[0].toFixed(1)+' '+p2[1].toFixed(1);
+  }
+  return d;
+}
+function renderMood(){
+  var ms=state.moods.filter(function(m){return m.date===view;}).sort(function(a,b){return a.m-b.m;});
+  var sg=state.entries.filter(function(e){return e.date===view&&minOf(e)!==null;}).map(function(e){return {m:minOf(e),g:+e.g};});
+  var mins=ms.map(function(m){return m.m;}).concat(sg.map(function(x){return x.m;}));
+  var lo=Math.min.apply(null,[360].concat(mins)),hi=Math.max.apply(null,[1320].concat(mins));
+  var s0=Math.floor(lo/60),s1=Math.min(24,Math.ceil((hi+1)/60));
+  var X0=34,X1=328,PT=12,PB=140;
+  var xOf=function(m){return X0+(m/60-s0)/(s1-s0)*(X1-X0);};
+  var yOf=function(v){return PB-(v-1)/4*(PB-PT);};
+  var s='<svg viewBox="0 0 340 200" role="img" aria-label="Energie und Laune über den Tag">';
+  for(var v=1;v<=5;v++){s+='<line x1="'+X0+'" x2="'+X1+'" y1="'+yOf(v)+'" y2="'+yOf(v)+'" stroke="var(--line)" stroke-width="'+(v===3?2:1)+'"'+(v===3?' stroke-dasharray="4 5"':'')+'/>';}
+  s+='<text x="14" y="'+(yOf(5)+6)+'" font-size="16" text-anchor="middle">⚡</text><text x="14" y="'+(yOf(3)+6)+'" font-size="16" text-anchor="middle">🙂</text><text x="14" y="'+(yOf(1)+6)+'" font-size="16" text-anchor="middle">😴</text>';
+  var step=(s1-s0)>14?3:2;
+  for(var h2=s0;h2<=s1;h2+=step){s+='<text class="wl" text-anchor="middle" x="'+xOf(h2*60)+'" y="192">'+pad(h2)+'</text>';}
+  s+='<line x1="'+X0+'" x2="'+X1+'" y1="152" y2="152" stroke="var(--line)" stroke-width="2"/>';
+  sg.forEach(function(x){var hh=Math.max(5,Math.min(x.g/40,1)*24),col=x.g>25?'var(--over)':'var(--warn)';s+='<rect x="'+(xOf(x.m)-4)+'" y="'+(176-hh)+'" width="8" height="'+hh+'" rx="3" fill="'+col+'"/>';});
+  [['e','var(--accent)'],['l','#FF4F8B']].forEach(function(sr){
+    var pts=ms.filter(function(m){return m.k===sr[0];}).map(function(m){return [xOf(m.m),yOf(m.v)];});
+    if(pts.length>1)s+='<path d="'+smooth(pts)+'" fill="none" stroke="'+sr[1]+'" stroke-width="4" stroke-linecap="round"/>';
+    pts.forEach(function(p){s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="6" fill="'+sr[1]+'" stroke="var(--card)" stroke-width="2.5"/>';});
+  });
+  s+='</svg>';
+  $('moodChart').innerHTML=s;
+  $('moodNote').textContent=ms.length?'':'Noch keine Einträge. Tippe unten auf deine Energie oder Laune.';
+  $('moodChips').innerHTML=ms.map(function(m){var o=SC[m.k][m.v-1];return '<span class="chip">'+hhmm(m.m)+' · '+(m.k==='e'?'Energie ':'Laune ')+o[0]+' '+o[1]+'<button data-mdel="'+esc(String(m.id))+'" aria-label="Eintrag löschen">✕</button></span>';}).join('');
+  if(!mDirty)$('mTime').value=view===today()?hhmm(nowMin()):'12:00';
+}
+['e','l'].forEach(function(k){$(k==='e'?'scaleE':'scaleL').innerHTML=SC[k].map(function(o,i){return '<button class="sbtn" data-k="'+k+'" data-v="'+(i+1)+'"><span class="e">'+o[0]+'</span><span class="l">'+o[1]+'</span></button>';}).join('');});
+function addMood(k,v){
+  var id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),m=timeVal();
+  state.moods.push({id:id,date:view,k:k,v:v,m:m});save();render();buzz(15);
+  toast((k==='e'?'Energie ':'Laune ')+SC[k][v-1][1]+' um '+hhmm(m),function(){state.moods=state.moods.filter(function(x){return x.id!==id;});save();render();});
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('.sbtn');if(b){addMood(b.dataset.k,+b.dataset.v);return;}
+  var d=ev.target.closest('[data-mdel]');if(d){var id=d.dataset.mdel;state.moods=state.moods.filter(function(x){return String(x.id)!==id;});save();render();}
+});
+$('mTime').addEventListener('input',function(){mDirty=true;});
+
+// toast
+var toastTimer=null,undoFn=null;
+function toast(msg,undo){
+  $('toastMsg').textContent=msg;undoFn=undo||null;$('toastUndo').hidden=!undo;
+  $('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){$('toast').classList.remove('show');undoFn=null;},4200);
+}
+$('toastUndo').addEventListener('click',function(){if(undoFn){undoFn();}$('toast').classList.remove('show');undoFn=null;});
+
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+function drop(g){
+  var st=$('stage'),n=Math.min(5,Math.max(1,Math.round(g/6)));
+  for(var i=0;i<n;i++){var c=document.createElement('div');c.className='cube';c.style.left=(31+Math.random()*10)+'%';c.style.animationDelay=(i*90)+'ms';c.addEventListener('animationend',function(){this.remove();});st.appendChild(c);}
+}
+function add(name,g,ic,item,tile){
+  g=Math.round(+g*10)/10;if(!(g>0)){toast('Mindestens 0,1 g eintragen.');return;}if(g>500){toast('Maximal 500 g pro Eintrag. Tippfehler?');return;}
+  var L=limits(),zb=zone(total(view),L),id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  var nw=new Date(),mm=view===today()?nw.getHours()*60+nw.getMinutes():null;
+  state.entries.push({id:id,date:view,name:name,g:g,ic:ic,item:item||null,t:Date.now(),m:mm});
+  save();var za=zone(total(view),L);
+  render();drop(g);
+  if(za==='over'&&zb!=='over'){var j=$('jar');j.classList.remove('shake');void j.getBoundingClientRect();j.classList.add('shake');buzz([60,40,120]);toast('Über dem WHO-Maximum. Das Glas läuft über!',function(){undo(id);});}
+  else if(za==='warn'&&zb==='ok'){buzz(30);toast('WHO-Ziel erreicht. Ab jetzt wird es gelb.',function(){undo(id);});}
+  else{buzz(15);toast('+'+fmt(g)+' g eingetragen',function(){undo(id);});}
+  if(tile){var b=$('grid').querySelector('[data-id="'+tile+'"]');if(b){b.classList.add('pop');}}
+}
+function undo(id){state.entries=state.entries.filter(function(e){return String(e.id)!==String(id);});save();render();}
+
+$('grid').addEventListener('click',function(ev){
+  var b=ev.target.closest('.item');if(!b)return;
+  var it=ITEMS.filter(function(x){return x.id===b.dataset.id;})[0];if(it)add(it.nm,it.g,it.ic,it.id,it.id);
+});
+$('list').addEventListener('click',function(ev){var b=ev.target.closest('[data-del]');if(!b)return;var id=b.dataset.del;var e=state.entries.filter(function(x){return String(x.id)===id;})[0];undo(id);if(e)toast('Eintrag gelöscht',function(){state.entries.push(e);save();render();});});
+$('weekChart').addEventListener('click',function(ev){var b=ev.target.closest('[data-date]');if(b){view=b.dataset.date;mDirty=false;render();window.scrollTo({top:0,behavior:'smooth'});}});
+$('prevDay').addEventListener('click',function(){view=addDays(view,-1);mDirty=false;render();});
+$('nextDay').addEventListener('click',function(){if(view<today()){view=addDays(view,1);mDirty=false;render();}});
+document.querySelectorAll('[data-step]').forEach(function(b){b.addEventListener('click',function(){var v=parseFloat($('cGram').value)||0;$('cGram').value=v+Number(b.dataset.step);});});
+function customAdd(){
+  var g=parseFloat(String($('cGram').value).replace(',','.'));
+  if(!(g>0)){toast('Bitte Gramm eintragen.');$('cGram').focus();return;}
+  add($('cName').value.trim()||'Eigener Eintrag',g,'🍬',null,null);$('cName').value='';$('cGram').value='';
+}
+$('cAdd').addEventListener('click',customAdd);
+$('cGram').addEventListener('keydown',function(e){if(e.key==='Enter')customAdd();});
+
+// settings
+function openSheet(){$('kcal').value=state.kcal;kcalInfo();$('dataBox').value='';$('dataMsg').textContent='';wipeArmed=false;$('bWipe').textContent='Alle Daten löschen';$('sheet').classList.add('open');}
+function closeSheet(){$('sheet').classList.remove('open');}
+function kcalInfo(){var k=+$('kcal').value||state.kcal;$('kcalInfo').textContent='5 % = '+Math.round(k*0.05/4)+' g, 10 % = '+Math.round(k*0.10/4)+' g Zucker pro Tag.';}
+$('btnSettings').addEventListener('click',openSheet);
+$('bClose').addEventListener('click',closeSheet);
+$('sheet').addEventListener('click',function(e){if(e.target===this)closeSheet();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet();});
+$('kcal').addEventListener('input',kcalInfo);
+$('kcal').addEventListener('change',function(){var k=Math.round(+$('kcal').value);if(k>=1000&&k<=5000){state.kcal=k;save();render();}else{$('kcal').value=state.kcal;kcalInfo();}});
+$('bExport').addEventListener('click',function(){$('dataBox').value=JSON.stringify(state);$('dataMsg').textContent=state.entries.length+' Zuckereinträge, '+state.moods.length+' Stimmungseinträge. Kopiere den Text und bewahre ihn sicher auf.';});
+$('bCopy').addEventListener('click',function(){var v=JSON.stringify(state);$('dataBox').value=v;try{navigator.clipboard.writeText(v).then(function(){$('dataMsg').textContent='In die Zwischenablage kopiert.';},function(){$('dataBox').select();$('dataMsg').textContent='Automatisches Kopieren geht hier nicht. Der Text ist markiert, bitte selbst kopieren.';});}catch(e){$('dataBox').select();$('dataMsg').textContent='Automatisches Kopieren geht hier nicht. Der Text ist markiert, bitte selbst kopieren.';}});
+var importArmed=false,impT=null;
+$('bImport').addEventListener('click',function(){
+  try{var s=JSON.parse($('dataBox').value);if(!s||!Array.isArray(s.entries))throw 0;
+    var ok=s.entries.filter(valid);if(!ok.length&&state.entries.length){$('dataMsg').textContent='Keine gültigen Einträge im Text. Deine vorhandenen Daten bleiben unverändert.';return;}if(state.entries.length&&!importArmed){importArmed=true;$('dataMsg').textContent='Das ersetzt deine '+state.entries.length+' vorhandenen Einträge durch '+ok.length+' aus dem Text. Zum Bestätigen nochmal tippen.';clearTimeout(impT);impT=setTimeout(function(){importArmed=false;},6000);return;}importArmed=false;state.entries=ok;state.moods=Array.isArray(s.moods)?s.moods.filter(validM):state.moods;state.kcal=(+s.kcal>=1000&&+s.kcal<=5000)?+s.kcal:state.kcal;save();$('kcal').value=state.kcal;kcalInfo();render();$('dataMsg').textContent=ok.length+' Einträge geladen.';}
+  catch(e){$('dataMsg').textContent='Das sind keine gültigen Daten. (Hinweis: Die Homescreen-App hat einen eigenen Speicher, getrennt von Safari. Übertrage Daten per Export und Import.) Füge den kompletten Text ein, den du zuvor kopiert hast.';}
+});
+var wipeArmed=false,wipeT=null;
+$('bWipe').addEventListener('click',function(){
+  if(!wipeArmed){wipeArmed=true;$('bWipe').textContent='Wirklich alles löschen? Nochmal tippen';clearTimeout(wipeT);wipeT=setTimeout(function(){wipeArmed=false;$('bWipe').textContent='Alle Daten löschen';},4000);return;}
+  state.entries=[];state.moods=[];save();render();wipeArmed=false;$('bWipe').textContent='Alle Daten löschen';$('dataMsg').textContent='Alles gelöscht.';
+});
+
+// tabs: sugar and mood
+function setTab(t,scroll){
+  if(t!=='z'&&t!=='m')t='z';
+  $('app').dataset.tab=t;$('tabZ').setAttribute('aria-selected',t==='z');$('tabM').setAttribute('aria-selected',t==='m');
+  try{localStorage.setItem('zucker-tracker-tab',t);}catch(e){}
+  if(scroll)window.scrollTo({top:0});
+}
+document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){setTab(b.dataset.go,true);});});
+try{setTab(localStorage.getItem('zucker-tracker-tab')||'z',false);}catch(e){}
+
+// day rollover when the app stays open overnight
+var lastToday=today();
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&today()!==lastToday){if(view===lastToday)view=today();lastToday=today();render();}});
+render();
+})();
+</script>
+</body>
+</html>
